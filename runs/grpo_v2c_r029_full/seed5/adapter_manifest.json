@@ -1,0 +1,9 @@
+{
+  "path": "/home/leesg17/UNI/multi-modal/MMMU-val/grpo/runs/v2c/ckpt/r029",
+  "base_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "rank": 16,
+  "files": {
+    "adapter_config.json": "4771c57d3bb853913795bdf9c9414f47214d87837795f25110f906e1259c7e1d",
+    "adapter_model.safetensors": "1c8732dd045016bbccf535772b47e4d1a6ad2901e547e446cc4ada39bab6da2a"
+  }
+}

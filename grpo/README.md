@@ -26,6 +26,7 @@ rollout (vLLM)  →  [judge (v3–v5) | teacher-score (v6)]  →  train (HF + PE
 | `loop.sh` | 라운드 START..END-1 반복 (rollout → judge/teacher → train → guard) |
 | `chain.sh` | v1/v2: 학습 + 216문항 진단 + 900문항 평가 |
 | `chain_v3.sh` … `chain_v6.sh` | 버전별 전체 실행(학습 구간 + 체크포인트 병합 + 평가 + 정지 규칙) |
+| `chain_v2c.sh`, `v2c_protocol.md` | v2를 같은 설정으로 40회차까지 이어 학습(11/18): 실행 전에 등록한 규칙, 학습, 30·40회차의 MMMU 평가(seed 5) |
 | `prepare_virl.py` | v1/v2 풀: ViRL39K 단일 이미지 객관식 → `data/pool.jsonl` (3,670) |
 | `prepare_vwi.py` | v3–v6 풀: VisualWebInstruct-verified 숫자 단답 → `data/pool_v3.jsonl` (8,091), `prepare_vwi.py v6` → `data/pool_v6_all.jsonl` (3,795) |
 | `prepare_vwi_mc.py` | v7 풀: VWI-verified 객관식 → `data/pool_v7.jsonl` (3,924, `data/pool_v7_qids.json`에서 다시 만듦), 안 본 300문항 분리 |

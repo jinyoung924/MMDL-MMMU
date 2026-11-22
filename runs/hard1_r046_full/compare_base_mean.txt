@@ -1,0 +1,9 @@
+== paired on seeds [0], 900 questions; 'base stable-correct' selected on held-out base seeds [1, 2, 3, 4]
+   Δacc vs per-question mean of base seeds [0, 1, 2, 3, 4] (stable-correct group: paired seeds only)
+   Δacc all                              n=900   -1.04 pts  95% CI [-3.07, +1.02]
+   Δacc target subjects                  n=  0    +nan pts  95% CI [+nan, +nan]
+   Δacc non-target subjects              n=900   -1.04 pts  95% CI [-3.13, +1.16]
+   Δacc non-target, base stable-correct  n=453   +0.88 pts  95% CI [-1.55, +3.09]
+== non-target stable-correct (453): wrong in every paired seed — base 22 (noise floor), tuned 18 (format: truncated/no Answer tag 7, content: completed but wrong 11)
+   base  truncated  14.1%  Answer tag  85.9%  mean response    7479 chars
+   tuned truncated  16.9%  Answer tag  83.3%  mean response    7900 chars

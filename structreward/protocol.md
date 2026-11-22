@@ -865,3 +865,31 @@ diagnostic 6 has released the GPU.
   Reading: the first of the seven GRPO runs of this protocol without a rise of MMMU truncation, and without a gain.
   It agrees with the hypothesis of 15:44, but pool and start model (A3 → base) changed together in a single run, so it
   does not separate them.
+- 2026-11-17 14:25: run `hard1` was **stopped by the registered KL guard after round 46** (04:00 on 11/17; KL max of the round
+  0.112 > 0.1; 47 rounds, 133 updates). No round-49 dev. KL max per round ≤ 0.042 through round 37, then 0.089 (38),
+  0.061, 0.063, 0.050, 0.091 (42), 0.051, 0.059, 0.052, 0.112 (46). Pool, different questions each round: rounds 0–7
+  right 0.497 / cut 0.135; 8–24 0.418 / 0.189; 25–46 0.445 / 0.155. Probes after rounds 31 / 39: cut 21 / 16 %, right
+  47 / 37 % (base, one response each: 31 / 28). The session watching the run had ended; nothing ran from 04:00 to now.
+  **Diagnostic 7 registered before its results** (exploratory, as diagnostics 3–5: not a checkpoint of the plan, not
+  a gate; a 5-seed evaluation stays the user's decision whatever it shows): the adapter as stopped (after the training
+  of round 46) on the probe (`structreward/runs/probe_hard1_r046.jsonl`), on MMMU dev seed 0
+  (`grpo/runs/hard1/merged_r046` → `runs/hard1_r046_full/seed0`), then the forgetting checks named in Amendment 9
+  (held-out 300 → `structreward/runs/heldout_hard1.jsonl`; MC check 289 → `grpo/runs/heldout/v7_hard1.jsonl`).
+  Unit `sr-hard1-dev`, log `structreward/runs/dev_hard1_r046.out`. Question: with 63 more updates than at round 24,
+  does MMMU truncation stay at the base's level (127 on seed 0) and does the score move?
+- 2026-11-17 17:20: **diagnostic 7 result** (exploratory; `hard1` adapter as stopped after round 46, 133 updates): MMMU dev seed 0 =
+  **64.11**, Δ −1.04 [−3.07, +1.02] against the base mean (round 24: 64.89); base stable-correct (453) +0.88 [−1.55,
+  +3.09]. **MMMU truncation 152 of 900 = 16.9 %** (round 24: 128; base seed 0: 127; base seeds 0–4: 127–146). Paired on
+  seed 0: cut only by the stopped model 53, only by the base 28 (z = 2.78; at round 24: 34 against 33). The 53 are
+  spread over subjects (at most 5 in one) and are questions the base also cuts often (34 % in base seeds 1–4, all
+  questions 16 %; 18 of them are cut in no base seed). Finished by both (720): 71.1 → 71.2; cut only by the stopped
+  model (53): 50.9 → 34.0; cut only by the base (28): 39.3 → 42.9; cut by both (99): 32.3 → 34.3. Probe at the stop:
+  cut 21 %, right 37 % (base, one response each: 31 / 28). Forgetting checks: held-out 300 93.0 → 92.8 (−0.25 [−1.75,
+  +1.33]); MC check 289 86.8 → 85.7 (−1.04 [−3.20, +1.12]), truncation 3.9 → 3.7 %.
+  Reading: no gain at either point. The rise of MMMU truncation was absent at 70 updates and present at 133, so
+  the hard pool did not prevent it (diagnostic 6 on the easy pool had it at 45 updates, from another start model, so
+  "later" is not separated from the pool). The probe did not show the rise this time. No sign of forgetting on easy
+  questions. Not an acceptance candidate (not a planned checkpoint; below the base mean and above its truncation).
+  Also measured 14:40 for the user's question on the vote: base majority of 5 (seeds 0–4) 67.89; with seed 0 replaced
+  by the round-24 model's run 68.00 (+0.11 [−1.44, +1.78]); agreement with the majority of base seeds 1–4: base seed 0
+  76.8 %, round-24 model 76.2 %. One run of the tuned model votes like one more base run.

@@ -44,3 +44,23 @@ runs/**/predictions.jsonl
 grpo/data/pool_v7.jsonl
 grpo/data/pool_v9_ref.jsonl
 grpo/data/pool_v11_*.jsonl
+# 10/28–11/02 SFT·안정성 파일럿의 세부 기록과 중간 데이터 (3.1GB). 요약은 reports/sft_pilots.md, 올린 것은 README "레포에 없는 것" 참고
+pilot_diagram/stability_v1/
+pilot_diagram/v2/
+pilot_diagram/*_audit_v2.py
+pilot_diagram/checkpoint_audit.json
+pilot_diagram/checks.json
+pilot_diagram/interim_behavior_audit.json
+reports/stability_*.md
+reports/rft_grpo_preflight_20261102.md
+reports/rft_performance_research_20261102.*
+reports/terra61max_teacher_and_student_examples_20261101.md
+reports/diagram_sft_v2_plan.md
+data/bmmr_audit/*.jsonl
+data/bmmr_audit/protected_image_index.json
+data/diagram_v2/*
+!data/diagram_v2/pool_image_summary.json
+!data/diagram_v2/summary.json
+data/geometry_stability/group_audit.json
+data/geometry_stability/protected_image_index.json
+data/geometry_stability/review_pool.jsonl

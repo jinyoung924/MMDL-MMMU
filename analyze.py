@@ -9,6 +9,7 @@ python analyze.py export    results/seed* --out DIR --sample 48            # fir
 python analyze.py export    results/seed* --out DIR --tags T.jsonl --per-type 5   # first 5 per tag, same order -> DIR/<type>/<id>/
 python analyze.py vote      results/seed*                   # self-consistency: one answer per question by majority (vote/protocol.md)
 python analyze.py vote      results/seed* runs/base_vote/seed* --k 5   # mean over all 5-run subsets of the given runs
+python analyze.py retry     runs/base_retry/seed*           # a response cut at the token limit is solved again (vote/protocol.md)
 (`export` needs `datasets`; tags follow reports/failure_tagging_protocol.md, one JSON object per line)
 """
 import ast, json, math, random, re, statistics as st, sys
@@ -240,6 +241,43 @@ def vote(dirs, k=0, reps=2000):
     print("   largest subject changes: " + ", ".join(f"{s2} {x:+.1f}" for x, s2 in rows[:3] + rows[-3:]))
 
 
+def retried(tries, k):
+    """One question, its tries in order -> the tries actually made under R(k): stop at the first response that was not
+    cut at the token limit, after at most k retries (if every try is cut, the last one stands)."""
+    made = []
+    for p in tries[:k + 1]:
+        made.append(p)
+        if not p["truncated"]:
+            break
+    return made
+
+
+def retry(dirs, k=2, reps=2000):
+    """Retry on cut, rule R(k) of vote/protocol.md: a response cut at the token limit is discarded and the question is
+    asked again with the next seed. The retry of run j is the same question in run j+1 (cyclic), which is the same
+    generation as a first try. No gold label is used. Prints, for 1..k retries, the mean score over the runs, the gain
+    over the single run paired by question (bootstrap CI over questions), the extra text and the responses still cut."""
+    check_comparable(dirs)
+    runs = [load(d) for d in dirs]
+    n, ids = len(runs), sorted(runs[0])
+    first = {i: st.mean(R[i]["correct"] for R in runs) for i in ids}
+    chars = sum(len(R[i]["response"]) for R in runs for i in ids)
+    per_run = [100 * st.mean(R[i]["correct"] for i in ids) for R in runs]
+    cut = st.mean(sum(R[i]["truncated"] for i in ids) for R in runs)
+    print(f"== {n} runs, {len(ids)} questions")
+    print(f"   single run: {st.mean(per_run):.2f} ± {sd(per_run):.2f}   cut per run {cut:.1f}")
+    for m in range(1, min(k, n - 1) + 1):
+        made = {i: [retried([runs[(j + t) % n][i] for t in range(n)], m) for j in range(n)] for i in ids}
+        d = [st.mean(t[-1]["correct"] for t in made[i]) - first[i] for i in ids]
+        rng = random.Random(0)
+        boots = sorted(st.mean(rng.choice(d) for _ in d) for _ in range(reps))
+        extra = sum(len(p["response"]) for i in ids for t in made[i] for p in t[1:])
+        still = sum(t[-1]["truncated"] for i in ids for t in made[i]) / n
+        print(f"   R({m}): {st.mean(per_run) + 100 * st.mean(d):.2f}   gain {100 * st.mean(d):+.2f} pts  "
+              f"95% CI [{100 * boots[int(0.025 * reps)]:+.2f}, {100 * boots[int(0.975 * reps) - 1]:+.2f}]   "
+              f"extra text {100 * extra / chars:.0f}% of a run   still cut per run {still:.1f}")
+
+
 def load_tags(path):
     return {t["id"]: t for t in (json.loads(l) for l in open(path) if l.strip())}
 
@@ -334,6 +372,12 @@ if __name__ == "__main__":
         assert voted([P(parsed="B", fallback_guess=True), P(parsed="A", correct=True)]) is True  # a random guess does not vote
         assert voted([O("13.0 g", True), O("12.9", False), O("13", True)]) is True and answer_key(O("1,250 m", True)) == 1250.0
         vote(dirs, int(opts.get("--k", 0)))
+    elif cmd == "retry":
+        T = lambda cut, ok=False: {"truncated": cut, "correct": ok}
+        assert retried([T(True), T(False, True), T(False)], 2)[-1]["correct"] is True  # cut -> next seed's response
+        assert len(retried([T(False), T(False, True)], 2)) == 1  # a finished response is never retried
+        assert len(retried([T(True), T(True), T(True), T(False, True)], 2)) == 3  # at most k retries, last one stands
+        retry(dirs, int(opts.get("--k", 2)))
     elif cmd == "export":
         export(dirs, opts["--out"], tags, int(opts.get("--per-type", 0)), int(opts.get("--sample", 0)),
                int(opts.get("--seed", 0)))

@@ -1,0 +1,5 @@
+== 5 runs, 900 questions
+   single run: 65.27 ± 1.21  (65.33, 64.44, 67.22, 65.22, 64.11)
+   majority of 5: 67.00   gain +1.73 pts  95% CI [+0.51, +2.91]
+   questions where no response votes: 3
+   largest subject changes: Agriculture -6.0, Diagnostics_and_Laboratory_Medicine -6.0, Biology -4.7, Accounting +6.7, Finance +7.3, Math +9.3
