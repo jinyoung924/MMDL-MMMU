@@ -11,6 +11,7 @@ assignment_guidance.md
 Submission_template.md
 __pycache__/
 # GRPO 라운드별 생성 결과·어댑터·병합 체크포인트 (48GB). grpo/chain_v*.sh로 다시 만듭니다
+# 예외: v2 20회차 어댑터 grpo/runs/v2/ckpt/r019/{adapter_config.json,adapter_model.safetensors} 는 git add -f 로 올렸습니다 (가중치는 Git LFS)
 grpo/runs/
 # 다시 만들 수 있는 풀과 판정 모델 검증 원본. grpo/README.md "레포에 없는 것" 참고
 grpo/data/pool.jsonl
@@ -26,7 +27,7 @@ structreward/data/*
 !structreward/data/heldout_ids.txt
 !structreward/data/probe_ids.txt
 structreward/runs/
-# LoRA 어댑터·가중치는 어디에 있든 올리지 않습니다
+# LoRA 어댑터·가중치는 어디에 있든 올리지 않습니다 (예외 하나: 위의 v2 20회차 어댑터)
 *.safetensors
 # 악보 판독 SFT의 합성 문항·실행 산출물·사례 이미지 (300MB). music/reading.py, music/chain*.sh, music/step0.py로 다시 만듭니다
 music/data/

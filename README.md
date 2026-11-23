@@ -104,7 +104,7 @@ python analyze.py retry results/seed*                              # 잘리면 �
 
 ## 레포에 없는 것
 
-- 모델 가중치: LoRA 어댑터와 병합 체크포인트는 어디에도 올리지 않았습니다. 각 폴더의 체인 스크립트로 다시 만듭니다([grpo/README.md](grpo/README.md), [structreward/README.md](structreward/README.md), [pilot_diagram/README.md](pilot_diagram/README.md), `pilot_forgetting/train_sft.py`).
+- 모델 가중치: LoRA 어댑터와 병합 체크포인트는 올리지 않았습니다. 예외는 GRPO v2 20회차 어댑터 하나입니다([grpo/runs/v2/ckpt/r019/](grpo/runs/v2/ckpt/r019/), 132MB, Git LFS, 받는 방법은 [grpo/README.md](grpo/README.md) "레포에 없는 것"). 나머지는 각 폴더의 체인 스크립트로 다시 만듭니다([grpo/README.md](grpo/README.md), [structreward/README.md](structreward/README.md), [pilot_diagram/README.md](pilot_diagram/README.md), `pilot_forgetting/train_sft.py`).
 - 11/09 이후 실행의 MMMU 응답 전문(`runs/**/predictions.jsonl`, 약 300MB). 점수는 `scores.json`, base와의 비교는 `compare_*.txt`·`vote_*.txt`에 있습니다.
 - 학습 중간 산출물과 외부 데이터: `grpo/runs/`(48GB), `structreward/data/`(VisualPRM400K, 92GB), `music/data/`, 탐침 입력 데이터(`encoder_probe/data/`, 831MB). 다시 만드는 방법은 `.gitignore`의 주석과 각 폴더 문서에 있습니다.
 - 실행 로그, 초기 임시 분석, 수업 과제 안내문.

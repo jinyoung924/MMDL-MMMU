@@ -57,6 +57,9 @@ systemd-run --user --unit grpo-v6 -p WorkingDirectory=$PWD bash -c "bash grpo/ch
 ## 레포에 없는 것
 
 - `runs/` (48GB): 라운드별 생성 결과, 어댑터, 병합 체크포인트. MMMU 평가 결과는 루트 `runs/grpo_*`에 있습니다.
+  - 예외로 v2 20회차 어댑터만 올렸습니다: `runs/v2/ckpt/r019/`의 `adapter_config.json`과 `adapter_model.safetensors`(132MB, Git LFS).
+    `git lfs pull`로 받습니다. git-lfs가 없으면 `curl -L -o grpo/runs/v2/ckpt/r019/adapter_model.safetensors https://github.com/jinyoung924/MMDL-MMMU/raw/solgyu-lee/grpo/runs/v2/ckpt/r019/adapter_model.safetensors`로 받습니다.
+    받은 파일의 sha256은 `runs/grpo_v2_r019_full/seed5/adapter_manifest.json`의 값과 같아야 합니다(`adapter_model.safetensors`: `93831ba7…e1036b`).
 - `data/pool.jsonl`, `data/pool_v3.jsonl`, `data/pool_v6_all.jsonl`: `prepare_*.py`로 다시 만듭니다.
 - 판정 모델 검증 패킷(`judge_validation_*`): Geometry3K DEV 120개 응답에 대한 판정 원본. 요약 수치는 `v3_protocol.md`에 있습니다.
   다시 돌리려면(`validate-judge`, `judge-packets --validation`) `data/geometry_stability/review_pool.jsonl`과 `pilot_diagram/stability_v1/error_feedback_v12_20261101/`의 교사 판정 원본이 필요합니다. 둘 다 레포에 없습니다.
