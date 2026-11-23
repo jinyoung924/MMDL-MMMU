@@ -17,3 +17,6 @@ runs/**/step*/
 .venv/
 
 local/
+# 로컬 전용: macOS 메타데이터, 참고 논문 PDF
+.DS_Store
+docs/
