@@ -4,6 +4,9 @@
   python eval_pro.py --setting standard --seed 5 --out runs/pro_standard/base_seed5
   python eval_pro.py --setting vision   --seed 5 --out runs/pro_vision/v2_seed5 --lora-adapter /path/to/r019
   python eval_pro.py compare runs/pro_standard/base_seed5 runs/pro_standard/v2_seed5   # paired, same questions
+  python eval_pro.py vote runs/pro_std_vote/v2_seed{5,6,7,8,9}                         # majority of 5 seeds
+  python eval_pro.py --setting standard --seed 8 --out D/v2_seed8 --lora-adapter A --only-undecided D/v2_seed{5,6,7}
+      # early-stopped vote: seed 8 (9) solves only questions the earlier seeds leave open; vote result is unchanged
 
 Settings (MMMU/MMMU_Pro configs):
   standard = "standard (10 options)": question + "(A) ..." lines + COT_MC_SUFFIX, i.e. exactly the MMMU-val prompt
@@ -72,6 +75,10 @@ def evaluate(argv):
     ap.add_argument("--data-revision", default=PRO_REV)
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0, help="first N questions, smoke test only")
+    ap.add_argument("--subset", type=int, default=0,
+                    help="N questions drawn at random with a fixed seed (0), the same N for every run and seed")
+    ap.add_argument("--only-undecided", nargs="+", default=[], metavar="RUN_DIR",
+                    help="earlier runs of the same model: solve only questions whose majority of 5 they leave open")
     # everything below = run_eval.py defaults (reports/mmmu_baseline.md §3)
     ap.add_argument("--max-new-tokens", type=int, default=8192)
     ap.add_argument("--max-pixels", type=int, default=1280 * 32 * 32)
@@ -103,6 +110,11 @@ def evaluate(argv):
     proc = AutoProcessor.from_pretrained(args.model, revision=rev,
                                          min_pixels=args.min_pixels, max_pixels=args.max_pixels)
     ds = load_dataset(PRO_DATA, CONFIGS[args.setting], split="test", revision=args.data_revision)
+    if args.subset:   # independent of --seed, so every run sees the same questions
+        ds = ds.select(sorted(random.Random(0).sample(range(len(ds)), min(args.subset, len(ds)))))
+    if args.only_undecided:   # early-stopped vote: skip questions whose majority of VOTE_OF is already fixed
+        keep = undecided(args.only_undecided)
+        ds = ds.select([i for i, q in enumerate(ds["id"]) if q in keep])
     if args.limit:
         ds = ds.select(range(min(args.limit, len(ds))))
     print(f"[load] {PRO_DATA} / {CONFIGS[args.setting]} @ {args.data_revision[:8]}: {len(ds)} questions", flush=True)
@@ -114,6 +126,11 @@ def evaluate(argv):
                                         add_generation_prompt=True, tokenize=False)
         prompts.append({"prompt": chat, "multi_modal_data": {"image": images}} if images else {"prompt": chat})
         meta.append((r, text, index2ans, letters))
+    if not prompts:   # every question already decided: an empty run still marks this seed as done
+        (out / "predictions.jsonl").write_text("")
+        (out / "scores.json").write_text(json.dumps({"setting": args.setting, "n_questions": 0, "config": vars(args)}))
+        print("no undecided question left, nothing to solve")
+        return
 
     lora_kwargs, lora_request, manifest = lora(args.lora_adapter, args.model, args.max_lora_rank,
                                                args.allow_other_adapter)
@@ -195,8 +212,92 @@ def compare(base_dir, tuned_dir, reps=2000):
           f"  (fixed {d.count(1)}, broken {d.count(-1)})")
 
 
+def voted(preds):
+    """One question, several runs -> is the majority answer correct? Same rule as `analyze.py vote` (solgyu-lee), used
+    for the MMMU-val vote: a random guess (fallback_guess) does not vote; most frequent letter wins; ties go to the
+    earliest run; if no response votes, the first run's result stands."""
+    keys = [None if p["fallback_guess"] else p["parsed"] for p in preds]
+    counts = {}
+    for k in keys:
+        if k is not None:
+            counts[k] = counts.get(k, 0) + 1
+    if not counts:
+        return preds[0]["correct"]
+    win = next(k for k in keys if k is not None and counts[k] == max(counts.values()))
+    return next(p["correct"] for p, k in zip(preds, keys) if k == win)
+
+
+VOTE_OF = 5   # the vote the early stop preserves: majority of 5, as in the MMMU-val vote
+
+
+def undecided(dirs):
+    """Question ids whose majority of VOTE_OF is still open after the runs in `dirs` (same model, in seed order).
+    Closed = one letter already has VOTE_OF // 2 + 1 votes: the remaining runs cannot give another letter as many,
+    so voted() picks that letter whatever they answer. Runs that skipped a question simply have no response for it."""
+    runs = [{p["id"]: p for p in map(json.loads, open(Path(d) / "predictions.jsonl"))} for d in dirs]
+    need = VOTE_OF // 2 + 1
+    out = set()
+    for i in runs[0]:
+        counts = {}
+        for R in runs:
+            if i in R and not R[i]["fallback_guess"]:
+                counts[R[i]["parsed"]] = counts.get(R[i]["parsed"], 0) + 1
+        if max(counts.values(), default=0) < need:
+            out.add(i)
+    print(f"[undecided] {len(out)}/{len(runs[0])} questions still open after {len(runs)} runs", flush=True)
+    return out
+
+
+def vote(dirs, reps=2000):
+    """Majority vote over runs of one model (same settings, different seeds): single-run mean, vote accuracy, gain.
+    Runs made with --only-undecided cover only the open questions; each question votes over the runs that have it,
+    which gives the same majority as all VOTE_OF runs (see undecided). Mean and gain then use the full runs only."""
+    cfgs = [json.loads((Path(d) / "scores.json").read_text())["config"] for d in dirs]
+    differ = sorted(k for c in cfgs for k in set(c) | set(cfgs[0])
+                    if k not in ("seed", "out", "gpu_mem_util", "only_undecided") and c.get(k) != cfgs[0].get(k))
+    if differ:
+        sys.exit(f"vote: runs differ in {differ}")
+    runs = [{p["id"]: p for p in map(json.loads, open(Path(d) / "predictions.jsonl"))} for d in dirs]
+    ids = sorted(runs[0])
+    if any(not set(R) <= set(ids) for R in runs):
+        sys.exit("vote: a run has questions the first run lacks")
+    partial = [c["seed"] for c, R in zip(cfgs, runs) if len(R) < len(ids)]
+    if partial:
+        if any(not c.get("only_undecided") for c, R in zip(cfgs, runs) if len(R) < len(ids)):
+            sys.exit("vote: a run covers fewer questions without --only-undecided")
+        if len(runs) != VOTE_OF:
+            sys.exit(f"vote: early-stopped runs only reproduce a majority of {VOTE_OF}, got {len(runs)} runs")
+        maj = {i: voted([R[i] for R in runs if i in R]) for i in ids}
+        full = [c["seed"] for c, R in zip(cfgs, runs) if len(R) == len(ids)]
+        print(f"setting {cfgs[0]['setting']}, adapter {cfgs[0].get('lora_adapter') or '(base)'}, {len(ids)} questions")
+        print(f"full runs (seeds {full}): " + ", ".join(
+            f"{100 * sum(R[i]['correct'] for i in ids) / len(ids):.2f}" for R in runs if len(R) == len(ids)))
+        print("early-stopped runs: " + ", ".join(f"seed {c['seed']} {len(R)} questions"
+                                                for c, R in zip(cfgs, runs) if len(R) < len(ids)))
+        print(f"majority of {len(runs)}: {100 * sum(maj.values()) / len(ids):.2f}")
+        print(f"questions where no response votes: "
+              f"{sum(all(R[i]['fallback_guess'] for R in runs if i in R) for i in ids)}")
+        return
+    per_run = [100 * sum(R[i]["correct"] for i in ids) / len(ids) for R in runs]
+    single = {i: sum(R[i]["correct"] for R in runs) / len(runs) for i in ids}
+    maj = {i: voted([R[i] for R in runs]) for i in ids}
+    d = [maj[i] - single[i] for i in ids]
+    rng = random.Random(0)
+    boot = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(reps))
+    mean = sum(per_run) / len(per_run)
+    sd = (sum((x - mean) ** 2 for x in per_run) / (len(per_run) - 1)) ** .5 if len(per_run) > 1 else 0.0
+    print(f"setting {cfgs[0]['setting']}, adapter {cfgs[0].get('lora_adapter') or '(base)'}, "
+          f"seeds {[c['seed'] for c in cfgs]}, {len(ids)} questions")
+    print(f"single run: {mean:.2f} ± {sd:.2f}  ({', '.join(f'{x:.2f}' for x in per_run)})")
+    print(f"majority of {len(runs)}: {100 * sum(maj.values()) / len(ids):.2f}  gain {100 * sum(d) / len(d):+.2f}  "
+          f"95% CI {100 * boot[int(.025 * reps)]:+.2f} ~ {100 * boot[int(.975 * reps)]:+.2f}")
+    print(f"questions where no response votes: {sum(all(R[i]['fallback_guess'] for R in runs) for i in ids)}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["compare"]:
         compare(*sys.argv[2:4])
+    elif sys.argv[1:2] == ["vote"]:
+        vote(sys.argv[2:])
     else:
         evaluate(sys.argv[1:])
