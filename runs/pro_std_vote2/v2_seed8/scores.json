@@ -1,0 +1,191 @@
+{
+  "setting": "standard",
+  "overall_micro": 0.3153846153846154,
+  "overall_macro": 0.33178020170662414,
+  "per_subject": {
+    "Accounting": {
+      "correct": 7,
+      "num": 16,
+      "acc": 0.4375
+    },
+    "Agriculture": {
+      "correct": 5,
+      "num": 24,
+      "acc": 0.20833333333333334
+    },
+    "Architecture_and_Engineering": {
+      "correct": 8,
+      "num": 45,
+      "acc": 0.17777777777777778
+    },
+    "Art": {
+      "correct": 4,
+      "num": 15,
+      "acc": 0.26666666666666666
+    },
+    "Art_Theory": {
+      "correct": 4,
+      "num": 15,
+      "acc": 0.26666666666666666
+    },
+    "Basic_Medical_Science": {
+      "correct": 9,
+      "num": 27,
+      "acc": 0.3333333333333333
+    },
+    "Biology": {
+      "correct": 9,
+      "num": 33,
+      "acc": 0.2727272727272727
+    },
+    "Chemistry": {
+      "correct": 8,
+      "num": 27,
+      "acc": 0.2962962962962963
+    },
+    "Clinical_Medicine": {
+      "correct": 5,
+      "num": 27,
+      "acc": 0.18518518518518517
+    },
+    "Computer_Science": {
+      "correct": 13,
+      "num": 33,
+      "acc": 0.3939393939393939
+    },
+    "Design": {
+      "correct": 10,
+      "num": 17,
+      "acc": 0.5882352941176471
+    },
+    "Diagnostics_and_Laboratory_Medicine": {
+      "correct": 5,
+      "num": 34,
+      "acc": 0.14705882352941177
+    },
+    "Economics": {
+      "correct": 6,
+      "num": 15,
+      "acc": 0.4
+    },
+    "Electronics": {
+      "correct": 17,
+      "num": 42,
+      "acc": 0.40476190476190477
+    },
+    "Energy_and_Power": {
+      "correct": 11,
+      "num": 39,
+      "acc": 0.28205128205128205
+    },
+    "Finance": {
+      "correct": 4,
+      "num": 15,
+      "acc": 0.26666666666666666
+    },
+    "Geography": {
+      "correct": 6,
+      "num": 32,
+      "acc": 0.1875
+    },
+    "History": {
+      "correct": 7,
+      "num": 18,
+      "acc": 0.3888888888888889
+    },
+    "Literature": {
+      "correct": 4,
+      "num": 10,
+      "acc": 0.4
+    },
+    "Manage": {
+      "correct": 7,
+      "num": 22,
+      "acc": 0.3181818181818182
+    },
+    "Marketing": {
+      "correct": 5,
+      "num": 15,
+      "acc": 0.3333333333333333
+    },
+    "Materials": {
+      "correct": 11,
+      "num": 37,
+      "acc": 0.2972972972972973
+    },
+    "Math": {
+      "correct": 10,
+      "num": 26,
+      "acc": 0.38461538461538464
+    },
+    "Mechanical_Engineering": {
+      "correct": 12,
+      "num": 41,
+      "acc": 0.2926829268292683
+    },
+    "Music": {
+      "correct": 12,
+      "num": 49,
+      "acc": 0.24489795918367346
+    },
+    "Pharmacy": {
+      "correct": 8,
+      "num": 18,
+      "acc": 0.4444444444444444
+    },
+    "Physics": {
+      "correct": 13,
+      "num": 26,
+      "acc": 0.5
+    },
+    "Psychology": {
+      "correct": 6,
+      "num": 22,
+      "acc": 0.2727272727272727
+    },
+    "Public_Health": {
+      "correct": 14,
+      "num": 23,
+      "acc": 0.6086956521739131
+    },
+    "Sociology": {
+      "correct": 6,
+      "num": 17,
+      "acc": 0.35294117647058826
+    }
+  },
+  "n_questions": 780,
+  "elapsed_sec": 7463.4,
+  "truncated": 221,
+  "fallback_guess": 1,
+  "answer_tag_found": 560,
+  "config": {
+    "setting": "standard",
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "model_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+    "data_revision": "0d7426df4ccb3d8704a992fe6850abee7c262127",
+    "out": "runs/pro_std_vote2/v2_seed8",
+    "limit": 0,
+    "subset": 0,
+    "only_undecided": [
+      "/workspace/seed5/v2_seed5",
+      "runs/pro_std_vote2/v2_seed6",
+      "runs/pro_std_vote2/v2_seed7"
+    ],
+    "max_new_tokens": 8192,
+    "max_pixels": 1310720,
+    "min_pixels": 4096,
+    "max_model_len": 24576,
+    "gpu_mem_util": 0.9,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 1.5,
+    "seed": 8,
+    "batch_invariant": 1,
+    "lora_adapter": "/workspace/v2_r019",
+    "max_lora_rank": 16,
+    "allow_other_adapter": false
+  }
+}
