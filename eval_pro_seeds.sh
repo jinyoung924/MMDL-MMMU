@@ -2,8 +2,11 @@
 # MMMU-Pro, one model over several seeds (inputs to `python eval_pro.py vote`). Pods can split the seeds.
 #   bash eval_pro_seeds.sh <standard|vision> <out dir> <base|v2> <seed> [seed ...]
 #   SUBSET=N: only N questions, a fixed random sample shared by every run (cheaper, wider CI)
-#   EARLY_STOP=1: from the 4th seed on, solve only questions the earlier seeds of this call leave open
-#                 (eval_pro.py --only-undecided); exact for a vote over exactly 5 seeds, so give 5 seeds
+#   EARLY_STOP=1: from the 4th response on, solve only questions the earlier runs leave open
+#                 (eval_pro.py --only-undecided); exact for a vote over exactly 5 runs = PRIOR + seeds given
+#   PRIOR="dir ...": earlier runs of the same model and settings made elsewhere (e.g. seed 5 on another server),
+#                 counted first. Keep them outside runs/ (runs/ is written only by this pipeline).
+#   e.g. EARLY_STOP=1 PRIOR=/workspace/seed5/v2_seed5 bash eval_pro_seeds.sh standard runs/pro_std_vote v2 6 7 8 9
 #   e.g. RUN_NAME=pro_std_v2_a RUN_CMD="bash eval_pro_seeds.sh standard runs/pro_std_v2_a v2 5 6" bash cloud/runpod.sh
 # v2 = GRPO v2 r019 adapter, downloaded from solgyu-lee (Git LFS) into $ADAPTER if missing; eval_pro.py checks its sha256.
 # Finished seeds are skipped on re-run. AFTER_SEED (set by cloud/runpod.sh) pushes each finished seed.
@@ -12,9 +15,12 @@ SETTING=$1; OUT=$2; WHICH=$3; shift 3
 ADAPTER=${ADAPTER:-/workspace/v2_r019}
 SUBSET=${SUBSET:-0}
 EARLY_STOP=${EARLY_STOP:-0}
+read -r -a DONE <<< "${PRIOR:-}"   # earlier runs, in seed order
 push() { if [ -n "${AFTER_SEED:-}" ]; then "$AFTER_SEED" "$1"; fi; }
 
-if [ "$EARLY_STOP" = 1 ] && [ $# -ne 5 ]; then echo "EARLY_STOP=1 needs exactly 5 seeds, got $#" >&2; exit 2; fi
+for d in ${DONE[@]+"${DONE[@]}"}; do [ -f "$d/predictions.jsonl" ] || { echo "PRIOR run $d has no predictions.jsonl" >&2; exit 2; }; done
+if [ "$EARLY_STOP" = 1 ] && [ $(( ${#DONE[@]} + $# )) -ne 5 ]; then
+  echo "EARLY_STOP=1 needs PRIOR runs + seeds = 5, got ${#DONE[@]} + $#" >&2; exit 2; fi
 LORA=()
 if [ "$WHICH" = v2 ]; then
   if [ ! -f "$ADAPTER/adapter_model.safetensors" ]; then
@@ -37,7 +43,6 @@ fi
 [ -f "$OUT/smoke_$WHICH/scores.json" ] || python eval_pro.py --setting "$SETTING" --seed 0 --limit 4 ${LORA[@]+"${LORA[@]}"} \
   --out "$OUT/smoke_$WHICH"
 
-DONE=()
 for SEED in "$@"; do
   EARLY=()
   if [ "$EARLY_STOP" = 1 ] && [ ${#DONE[@]} -ge 3 ]; then EARLY=(--only-undecided "${DONE[@]}"); fi

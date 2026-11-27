@@ -136,6 +136,12 @@ def evaluate(argv):
                                                args.allow_other_adapter)
     if manifest:
         (out / "adapter_manifest.json").write_text(json.dumps(manifest, indent=2))
+    if args.only_undecided:   # the earlier runs must be the same model and settings, or the vote mixes two things
+        mine = run_settings(None, vars(args), manifest)
+        for d in args.only_undecided:
+            bad = sorted(k for k in set(mine) | set(run_settings(d)) if mine.get(k) != run_settings(d).get(k))
+            if bad:
+                sys.exit(f"eval_pro: {d} differs from this run in {bad}")
     llm = LLM(model=args.model, revision=rev, dtype="auto", trust_remote_code=True,
               max_model_len=args.max_model_len, gpu_memory_utilization=args.gpu_mem_util,
               limit_mm_per_prompt={"image": 7}, seed=args.seed,
@@ -230,6 +236,21 @@ def voted(preds):
 VOTE_OF = 5   # the vote the early stop preserves: majority of 5, as in the MMMU-val vote
 
 
+def run_settings(d, cfg=None, manifest=None):
+    """The settings that must match across the runs of one vote. Left out: seed and out (differ by design),
+    only_undecided (which questions, not how), gpu_mem_util and chunk (GPU share / questions per generate call:
+    in batch-invariant mode they do not change a response). The adapter is identified by its sha256, not its path,
+    so runs made on different machines (e.g. seed 5 on another server) still match."""
+    if cfg is None:
+        cfg = json.loads((Path(d) / "scores.json").read_text())["config"]
+        mf = Path(d) / "adapter_manifest.json"
+        manifest = json.loads(mf.read_text()) if mf.is_file() else None
+    s = {k: v for k, v in cfg.items() if k not in ("seed", "out", "only_undecided", "gpu_mem_util", "chunk")}
+    s["lora_adapter"] = manifest["files"] if manifest else (cfg.get("lora_adapter") or "")
+    s.setdefault("subset", 0)
+    return s
+
+
 def undecided(dirs):
     """Question ids whose majority of VOTE_OF is still open after the runs in `dirs` (same model, in seed order).
     Closed = one letter already has VOTE_OF // 2 + 1 votes: the remaining runs cannot give another letter as many,
@@ -253,8 +274,8 @@ def vote(dirs, reps=2000):
     Runs made with --only-undecided cover only the open questions; each question votes over the runs that have it,
     which gives the same majority as all VOTE_OF runs (see undecided). Mean and gain then use the full runs only."""
     cfgs = [json.loads((Path(d) / "scores.json").read_text())["config"] for d in dirs]
-    differ = sorted(k for c in cfgs for k in set(c) | set(cfgs[0])
-                    if k not in ("seed", "out", "gpu_mem_util", "only_undecided") and c.get(k) != cfgs[0].get(k))
+    ref = run_settings(dirs[0])
+    differ = sorted({k for s in map(run_settings, dirs[1:]) for k in set(s) | set(ref) if s.get(k) != ref.get(k)})
     if differ:
         sys.exit(f"vote: runs differ in {differ}")
     runs = [{p["id"]: p for p in map(json.loads, open(Path(d) / "predictions.jsonl"))} for d in dirs]
