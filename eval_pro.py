@@ -144,7 +144,11 @@ def evaluate(argv):
                 sys.exit(f"eval_pro: {d} differs from this run in {bad}")
     llm = LLM(model=args.model, revision=rev, dtype="auto", trust_remote_code=True,
               max_model_len=args.max_model_len, gpu_memory_utilization=args.gpu_mem_util,
-              limit_mm_per_prompt={"image": 7}, seed=args.seed,
+              # 7 = run_eval.py; raised only when a prompt needs more (standard: test_Geography_252 references
+              # its 7 images 35 times, and interleave() passes one image per reference)
+              limit_mm_per_prompt={"image": max([7] + [len(p["multi_modal_data"]["image"])
+                                                       for p in prompts if "multi_modal_data" in p])},
+              seed=args.seed,
               mm_processor_kwargs={"min_pixels": args.min_pixels, "max_pixels": args.max_pixels}, **lora_kwargs)
     sp = SamplingParams(temperature=args.temperature, top_p=args.top_p, top_k=args.top_k,
                         repetition_penalty=args.repetition_penalty, presence_penalty=args.presence_penalty,
