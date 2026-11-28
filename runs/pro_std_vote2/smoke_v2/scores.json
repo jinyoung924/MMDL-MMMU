@@ -1,0 +1,52 @@
+{
+  "setting": "standard",
+  "overall_micro": 0.5,
+  "overall_macro": 0.5,
+  "per_subject": {
+    "Art": {
+      "correct": 0,
+      "num": 1,
+      "acc": 0.0
+    },
+    "Design": {
+      "correct": 1,
+      "num": 1,
+      "acc": 1.0
+    },
+    "History": {
+      "correct": 1,
+      "num": 2,
+      "acc": 0.5
+    }
+  },
+  "n_questions": 4,
+  "elapsed_sec": 56.5,
+  "truncated": 0,
+  "fallback_guess": 0,
+  "answer_tag_found": 4,
+  "config": {
+    "setting": "standard",
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "model_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+    "data_revision": "0d7426df4ccb3d8704a992fe6850abee7c262127",
+    "out": "runs/pro_std_vote2/smoke_v2",
+    "limit": 4,
+    "subset": 0,
+    "only_undecided": [],
+    "max_new_tokens": 8192,
+    "max_pixels": 1310720,
+    "min_pixels": 4096,
+    "max_model_len": 24576,
+    "gpu_mem_util": 0.9,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 1.5,
+    "seed": 0,
+    "batch_invariant": 1,
+    "lora_adapter": "/workspace/v2_r019",
+    "max_lora_rank": 16,
+    "allow_other_adapter": false
+  }
+}
