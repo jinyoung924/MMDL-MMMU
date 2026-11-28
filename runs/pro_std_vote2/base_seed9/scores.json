@@ -1,0 +1,192 @@
+{
+  "setting": "standard",
+  "overall_micro": 0.25,
+  "overall_macro": 0.28180700214462356,
+  "per_subject": {
+    "Accounting": {
+      "correct": 4,
+      "num": 14,
+      "acc": 0.2857142857142857
+    },
+    "Agriculture": {
+      "correct": 3,
+      "num": 9,
+      "acc": 0.3333333333333333
+    },
+    "Architecture_and_Engineering": {
+      "correct": 1,
+      "num": 29,
+      "acc": 0.034482758620689655
+    },
+    "Art": {
+      "correct": 4,
+      "num": 9,
+      "acc": 0.4444444444444444
+    },
+    "Art_Theory": {
+      "correct": 1,
+      "num": 5,
+      "acc": 0.2
+    },
+    "Basic_Medical_Science": {
+      "correct": 4,
+      "num": 14,
+      "acc": 0.2857142857142857
+    },
+    "Biology": {
+      "correct": 6,
+      "num": 20,
+      "acc": 0.3
+    },
+    "Chemistry": {
+      "correct": 10,
+      "num": 21,
+      "acc": 0.47619047619047616
+    },
+    "Clinical_Medicine": {
+      "correct": 7,
+      "num": 11,
+      "acc": 0.6363636363636364
+    },
+    "Computer_Science": {
+      "correct": 6,
+      "num": 20,
+      "acc": 0.3
+    },
+    "Design": {
+      "correct": 2,
+      "num": 11,
+      "acc": 0.18181818181818182
+    },
+    "Diagnostics_and_Laboratory_Medicine": {
+      "correct": 3,
+      "num": 24,
+      "acc": 0.125
+    },
+    "Economics": {
+      "correct": 1,
+      "num": 6,
+      "acc": 0.16666666666666666
+    },
+    "Electronics": {
+      "correct": 10,
+      "num": 38,
+      "acc": 0.2631578947368421
+    },
+    "Energy_and_Power": {
+      "correct": 3,
+      "num": 24,
+      "acc": 0.125
+    },
+    "Finance": {
+      "correct": 7,
+      "num": 13,
+      "acc": 0.5384615384615384
+    },
+    "Geography": {
+      "correct": 2,
+      "num": 11,
+      "acc": 0.18181818181818182
+    },
+    "History": {
+      "correct": 1,
+      "num": 5,
+      "acc": 0.2
+    },
+    "Literature": {
+      "correct": 3,
+      "num": 4,
+      "acc": 0.75
+    },
+    "Manage": {
+      "correct": 7,
+      "num": 13,
+      "acc": 0.5384615384615384
+    },
+    "Marketing": {
+      "correct": 2,
+      "num": 9,
+      "acc": 0.2222222222222222
+    },
+    "Materials": {
+      "correct": 3,
+      "num": 24,
+      "acc": 0.125
+    },
+    "Math": {
+      "correct": 4,
+      "num": 17,
+      "acc": 0.23529411764705882
+    },
+    "Mechanical_Engineering": {
+      "correct": 7,
+      "num": 34,
+      "acc": 0.20588235294117646
+    },
+    "Music": {
+      "correct": 7,
+      "num": 39,
+      "acc": 0.1794871794871795
+    },
+    "Pharmacy": {
+      "correct": 3,
+      "num": 12,
+      "acc": 0.25
+    },
+    "Physics": {
+      "correct": 3,
+      "num": 22,
+      "acc": 0.13636363636363635
+    },
+    "Psychology": {
+      "correct": 1,
+      "num": 6,
+      "acc": 0.16666666666666666
+    },
+    "Public_Health": {
+      "correct": 4,
+      "num": 10,
+      "acc": 0.4
+    },
+    "Sociology": {
+      "correct": 1,
+      "num": 6,
+      "acc": 0.16666666666666666
+    }
+  },
+  "n_questions": 480,
+  "elapsed_sec": 5647.4,
+  "truncated": 215,
+  "fallback_guess": 3,
+  "answer_tag_found": 265,
+  "config": {
+    "setting": "standard",
+    "model": "Qwen/Qwen3-VL-4B-Instruct",
+    "model_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+    "data_revision": "0d7426df4ccb3d8704a992fe6850abee7c262127",
+    "out": "runs/pro_std_vote2/base_seed9",
+    "limit": 0,
+    "subset": 0,
+    "only_undecided": [
+      "/workspace/seed5/base_seed5",
+      "runs/pro_std_vote2/base_seed6",
+      "runs/pro_std_vote2/base_seed7",
+      "runs/pro_std_vote2/base_seed8"
+    ],
+    "max_new_tokens": 8192,
+    "max_pixels": 1310720,
+    "min_pixels": 4096,
+    "max_model_len": 24576,
+    "gpu_mem_util": 0.9,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 1.5,
+    "seed": 9,
+    "batch_invariant": 1,
+    "lora_adapter": "",
+    "max_lora_rank": 16,
+    "allow_other_adapter": false
+  }
+}
