@@ -1,0 +1,33 @@
+| No. | Subject | Data Num | Acc |
+|---|---|---|---|
+| 1 | Accounting | 17 | 23.5 |
+| 2 | Agriculture | 24 | 16.7 |
+| 3 | Architecture_and_Engineering | 39 | 15.4 |
+| 4 | Art | 11 | 45.5 |
+| 5 | Art_Theory | 15 | 53.3 |
+| 6 | Basic_Medical_Science | 21 | 38.1 |
+| 7 | Biology | 32 | 25.0 |
+| 8 | Chemistry | 29 | 31.0 |
+| 9 | Clinical_Medicine | 29 | 34.5 |
+| 10 | Computer_Science | 24 | 33.3 |
+| 11 | Design | 21 | 52.4 |
+| 12 | Diagnostics_and_Laboratory_Medicine | 36 | 11.1 |
+| 13 | Economics | 15 | 60.0 |
+| 14 | Electronics | 45 | 33.3 |
+| 15 | Energy_and_Power | 38 | 26.3 |
+| 16 | Finance | 19 | 47.4 |
+| 17 | Geography | 22 | 9.1 |
+| 18 | History | 18 | 38.9 |
+| 19 | Literature | 11 | 45.5 |
+| 20 | Manage | 19 | 42.1 |
+| 21 | Marketing | 16 | 37.5 |
+| 22 | Materials | 40 | 22.5 |
+| 23 | Math | 30 | 43.3 |
+| 24 | Mechanical_Engineering | 44 | 34.1 |
+| 25 | Music | 49 | 18.4 |
+| 26 | Pharmacy | 21 | 52.4 |
+| 27 | Physics | 29 | 34.5 |
+| 28 | Psychology | 17 | 41.2 |
+| 29 | Public_Health | 16 | 50.0 |
+| 30 | Sociology | 17 | 58.8 |
+| | **Overall (micro)** | **764** | **32.46** |
