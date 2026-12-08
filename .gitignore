@@ -1,22 +1,29 @@
-# 모델 가중치 (LoRA 어댑터·병합 체크포인트, 26GB). pilot_forgetting/train_sft.py로 다시 만듭니다
-pilot_forgetting/runs/*/step*/
-# 인코더 탐침 입력 데이터 (831MB). python encoder_probe/probe.py data 로 다시 만듭니다
-encoder_probe/data/
-# 실행 로그. 결과는 각 폴더의 scores.json과 문서에 있습니다
-*.log
-# 초기 임시 분석. reports/와 failure_diagnosis/로 대체됐습니다
-analysis/
-# 수업 과제 안내문
-assignment_guidance.md
-Submission_template.md
-__pycache__/
+# 레포에 넣지 않는 것. 다시 만드는 방법은 README "레포에 없는 것"에 있습니다.
 
-# RunPod runs: weights are never committed (rebuild with train_sft.py); venvs live on /workspace
+# 모델 가중치: LoRA 어댑터·병합 체크포인트 (26GB). pilot_forgetting/train_sft.py로 다시 만듭니다
+pilot_forgetting/runs/*/step*/
 runs/**/step*/
 *_merged/
-.venv/
 
+# 인코더 탐침 입력 데이터 (831MB). python encoder_probe/probe.py data 로 다시 만듭니다
+encoder_probe/data/
+
+# 실행 로그. 결과는 각 폴더의 scores.json과 문서에 있습니다
+*.log
+
+# 가상환경, 파이썬 캐시 (RunPod의 venv는 /workspace에 있습니다)
+.venv/
+__pycache__/
+
+# 로컬 전용: 작업 폴더, 초기 임시 분석(reports/와 failure_diagnosis/로 대체), 수업 과제 안내문
 local/
-# 로컬 전용: macOS 메타데이터, docs/의 참고 논문 PDF
-.DS_Store
+analysis/
+assignment_guidance.md
+Submission_template.md
+
+# 로컬 전용: docs/의 참고 논문 PDF (최종 보고서는 reports/에 있습니다), macOS 메타데이터
 docs/*.pdf
+.DS_Store
+
+# README "재현"의 명령이 쓰는 출력 폴더
+repro/

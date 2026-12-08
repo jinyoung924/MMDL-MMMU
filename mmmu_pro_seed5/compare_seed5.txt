@@ -1,0 +1,4 @@
+setting standard, seed 5, 1730 questions
+base  runs/pro_standard/base_seed5: 52.31  truncated 324
+tuned runs/pro_standard/v2_seed5: 52.95  truncated 253
+diff  +0.64  95% CI -1.39 ~ +2.54  (fixed 152, broken 141)

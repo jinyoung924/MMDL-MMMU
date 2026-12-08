@@ -1,5 +1,8 @@
 # 사용 데이터셋 조사 — Qwen3-VL-4B 파인튜닝(데이터셋 조사 + contamination test)
 
+> **(12/08 추가)** 11/06 판입니다. 비어 있는 2–4열(사용할 부분, 채택 이유, 검사 결과)은 `reports` 브랜치의 같은 파일에서 채웠고,
+> contamination 간이 검사 결과는 그 브랜치의 `reports/decontam_review.md`에 있습니다.
+
 # 1. 데이터셋 조사
 ## 우선순위 1
 

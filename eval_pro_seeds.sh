@@ -6,7 +6,7 @@
 #                 (eval_pro.py --only-undecided); exact for a vote over exactly 5 runs = PRIOR + seeds given
 #   PRIOR="dir ...": earlier runs of the same model and settings made elsewhere (e.g. seed 5 on another server),
 #                 counted first. Keep them outside runs/ (runs/ is written only by this pipeline).
-#   e.g. EARLY_STOP=1 PRIOR=/workspace/seed5/v2_seed5 bash eval_pro_seeds.sh standard runs/pro_std_vote v2 6 7 8 9
+#   e.g. EARLY_STOP=1 PRIOR=mmmu_pro_seed5/v2_seed5 bash eval_pro_seeds.sh standard runs/pro_std_vote2 v2 6 7 8 9
 #   e.g. RUN_NAME=pro_std_v2_a RUN_CMD="bash eval_pro_seeds.sh standard runs/pro_std_v2_a v2 5 6" bash cloud/runpod.sh
 # v2 = GRPO v2 r019 adapter, downloaded from solgyu-lee (Git LFS) into $ADAPTER if missing; eval_pro.py checks its sha256.
 # Finished seeds are skipped on re-run. AFTER_SEED (set by cloud/runpod.sh) pushes each finished seed.

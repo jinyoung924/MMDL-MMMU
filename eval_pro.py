@@ -3,8 +3,8 @@
 
   python eval_pro.py --setting standard --seed 5 --out runs/pro_standard/base_seed5
   python eval_pro.py --setting vision   --seed 5 --out runs/pro_vision/v2_seed5 --lora-adapter /path/to/r019
-  python eval_pro.py compare runs/pro_standard/base_seed5 runs/pro_standard/v2_seed5   # paired, same questions
-  python eval_pro.py vote runs/pro_std_vote/v2_seed{5,6,7,8,9}                         # majority of 5 seeds
+  python eval_pro.py compare runs/pro_std_vote2/base_seed6 runs/pro_std_vote2/v2_seed6    # paired, same questions
+  python eval_pro.py vote mmmu_pro_seed5/v2_seed5 runs/pro_std_vote2/v2_seed{6,7,8,9}      # majority of 5 seeds
   python eval_pro.py --setting standard --seed 8 --out D/v2_seed8 --lora-adapter A --only-undecided D/v2_seed{5,6,7}
       # early-stopped vote: seed 8 (9) solves only questions the earlier seeds leave open; vote result is unchanged
 
@@ -202,8 +202,9 @@ def compare(base_dir, tuned_dir, reps=2000):
     load = lambda d: {p["id"]: p for p in map(json.loads, open(Path(d) / "predictions.jsonl"))}
     cfg = lambda d: json.loads((Path(d) / "scores.json").read_text())["config"]
     ca, cb = cfg(base_dir), cfg(tuned_dir)
+    # gpu_mem_util and chunk are ignored as in run_settings(): in batch-invariant mode they do not change a response
     differ = sorted(k for k in set(ca) | set(cb) if ca.get(k) != cb.get(k)
-                    and k not in ("out", "lora_adapter", "allow_other_adapter"))
+                    and k not in ("out", "lora_adapter", "allow_other_adapter", "gpu_mem_util", "chunk"))
     if differ:
         sys.exit(f"compare: settings differ beyond the adapter: {differ}")
     a, b = load(base_dir), load(tuned_dir)

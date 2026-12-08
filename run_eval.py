@@ -159,6 +159,9 @@ def parse_open_response(response):
 
 
 def eval_open(gold_i, pred_i):
+    # Known issue, left as is so that results/ (9/28) reproduces: HF MMMU stores a multi-answer gold as the string
+    # "['Tampa', 'Florida']", so 3 open questions are never scored correct. Fixed with ast.literal_eval and rescored
+    # (base 64.93 -> 65.16) on the solgyu-lee branch; see README.
     norm_answers = []
     for answer in (gold_i if isinstance(gold_i, list) else [gold_i]):
         norm_answers.extend(normalize_str(answer))
