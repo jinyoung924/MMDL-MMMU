@@ -1,17 +1,17 @@
 # 실패 진단 사례집 — baseline (Qwen3-VL-4B-Instruct, MMMU val)
 
 Baseline 모델이 **어떤 이미지와 질문을 받고, 어떻게 풀다가 틀렸는지**를 유형별 무작위 사례로 모은 폴더입니다.
-전수 목록이 아닙니다. 판정 기준은 [태깅 절차](../reports/failure_tagging_protocol.md)를 따릅니다.
+전수 목록이 아닙니다. 판정 기준은 [태깅 절차](../../reports/failure_tagging_protocol.md)를 따릅니다.
 
 ## 1. 어떻게 뽑았나
 
 | 단계 | 내용 |
 |---|---|
-| 모집단 | 두 실행(`ablation/cot_8192_seed0_run2` = seed 0, `ablation/cot_8192_seed1` = seed 1; 수정된 파서, 일반 모드)에서 **둘 다 틀린 248문항**. 한 번만 틀린 문항은 운일 수 있어 제외 |
+| 모집단 | 두 실행(`experiments/ablation/cot_8192_seed0_run2` = seed 0, `experiments/ablation/cot_8192_seed1` = seed 1; 수정된 파서, 일반 모드)에서 **둘 다 틀린 248문항**. 한 번만 틀린 문항은 운일 수 있어 제외 |
 | 무작위화 | 248문항을 고정 seed 0으로 섞음 → [order.txt](order.txt) |
 | 판정 | 섞인 순서의 **앞 48문항**을 절차대로 판정 → [tags.jsonl](tags.jsonl) |
 | 수록 | 유형별로 그 순서의 **앞 최대 5문항**. 순서가 무작위이므로 유형 안에서도 무작위 표본 |
-| 채점 오류(S) | 모델 실패가 아니라 파이프라인 실패라 모집단이 다름: 수정 전 파서로 채점한 `ablation/cot_8192_seed0_run1`의 버그 12건([tags_scoring.jsonl](tags_scoring.jsonl)) 중 같은 방식으로 2건 |
+| 채점 오류(S) | 모델 실패가 아니라 파이프라인 실패라 모집단이 다름: 수정 전 파서로 채점한 `experiments/ablation/cot_8192_seed0_run1`의 버그 12건([tags_scoring.jsonl](tags_scoring.jsonl)) 중 같은 방식으로 2건 |
 
 ## 2. 누가 판정했나 (한계부터)
 
@@ -105,16 +105,16 @@ failure_diagnosis/
 
 ```bash
 # 1) 태깅할 문항 추출: 고정 seed로 섞은 순서의 앞 48문항
-python analyze.py export ablation/cot_8192_seed0_run2 ablation/cot_8192_seed1 --out <작업폴더> --sample 48 --seed 0
+python src/analyze.py export experiments/ablation/cot_8192_seed0_run2 experiments/ablation/cot_8192_seed1 --out <작업폴더> --sample 48 --seed 0
 # 2) <작업폴더>/untagged/* 를 reports/failure_tagging_protocol.md 절차로 태깅 → tags.jsonl
 # 3) 유형별 사례 폴더 생성
-python analyze.py export ablation/cot_8192_seed0_run2 ablation/cot_8192_seed1 --out failure_diagnosis \
-    --tags failure_diagnosis/tags.jsonl --per-type 5 --seed 0
-python analyze.py export ablation/cot_8192_seed0_run1 --out failure_diagnosis \
-    --tags failure_diagnosis/tags_scoring.jsonl --per-type 2 --seed 0
+python src/analyze.py export experiments/ablation/cot_8192_seed0_run2 experiments/ablation/cot_8192_seed1 \
+    --out experiments/failure_diagnosis --tags experiments/failure_diagnosis/tags.jsonl --per-type 5 --seed 0
+python src/analyze.py export experiments/ablation/cot_8192_seed0_run1 --out experiments/failure_diagnosis \
+    --tags experiments/failure_diagnosis/tags_scoring.jsonl --per-type 2 --seed 0
 ```
 
-`export`는 `datasets`가 필요하므로 vLLM 환경의 python으로 실행합니다. 공식 5 seed 실행(`results/seed0..4`)이 끝나면,
+`export`는 `datasets`가 필요하므로 vLLM 환경의 python으로 실행합니다. 공식 5 seed 실행(`results/mmmu_val_baseline/seed0..4`)이 끝나면,
 같은 명령에 그 폴더들을 넣어 "5번 모두 틀린 문항" 기준으로 다시 만들 수 있습니다.
 
 ## 8. 이미지 사용 주의

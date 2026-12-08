@@ -2,6 +2,7 @@
 """MMMU-val baseline evaluation for Qwen3-VL-4B-Instruct (vLLM offline batch).
 
 One command, one file. Swap --model to re-run on a fine-tuned checkpoint later.
+Run from the repository root: python src/run_eval.py --seed 0 --out repro/seed0 (bash src/eval.sh runs 5 seeds).
 See reports/mmmu_baseline.md for every pipeline choice and its justification.
 """
 import argparse, ast, json, os, random, re, sys, time
@@ -159,7 +160,7 @@ def parse_open_response(response):
 
 
 def eval_open(gold_i, pred_i):
-    # Known issue, left as is so that results/ (9/28) reproduces: HF MMMU stores a multi-answer gold as the string
+    # Known issue, left as is so that results/mmmu_val_baseline/ (9/28) reproduces: HF MMMU stores a multi-answer gold as the string
     # "['Tampa', 'Florida']", so 3 open questions are never scored correct. Fixed with ast.literal_eval and rescored
     # (base 64.93 -> 65.16) on the solgyu-lee branch; see README.
     norm_answers = []
@@ -181,7 +182,7 @@ def main():
     ap.add_argument("--model-revision", default=MODEL_REV, help="ignored for local dirs")
     ap.add_argument("--data", default="MMMU/MMMU")
     ap.add_argument("--data-revision", default=DATA_REV)
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default="repro/run_eval")
     ap.add_argument("--subjects", nargs="*", default=SUBJECTS)
     ap.add_argument("--limit", type=int, default=0, help="per-subject cap, smoke test only")
     ap.add_argument("--prompt-style", choices=["mmmu", "cot"], default="cot",

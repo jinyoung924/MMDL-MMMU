@@ -14,18 +14,51 @@ fine-tuning과 inference 절차로 점수를 올리는 실험을 했습니다(10
 |---|---|---|---|
 | baseline, 1회 평가 | 64.93 ± 0.94 | 63.27 | 52.72 |
 | GRPO v2, 1회 평가 | 65.27 ± 1.21 | 63.82 | 52.95 |
-| GRPO v2 + 5번 vote (최종 method ①) | 67.00 | 65.31 | **55.03** |
-| baseline + 5번 vote (②) | **67.33** | **65.52** | 54.34 |
+| GRPO v2 + 5번 vote | 67.00 | 65.31 | **55.03** |
+| Baseline, 5번 vote | **67.33** | **65.52** | 54.34 |
 
 - baseline은 Qwen3-VL-4B-Instruct를 학습 없이 그대로 쓴 것이고, GRPO v2는 여기에 LoRA를 20 round 학습한 모델(checkpoint r019)입니다.
   5번 vote는 같은 문제를 seed만 바꿔 5번 풀고, 가장 많이 나온 답을 채점합니다(self-consistency).
-- MMMU val의 1회 평가는 seed 5개의 평균 ± 표준편차입니다(baseline은 seed 0–4, GRPO v2는 seed 5–9). vote는 seed 5–9로 했고,
-  MMMU-Pro의 1회 평가는 seed 5 한 번입니다.
-- MMMU val에서 baseline보다 vote는 +2.40, GRPO v2 + vote는 +2.07, GRPO v2 1회 평가는 +0.34 높습니다. +0.34는 base seed 간 표준편차(±0.94)보다 작습니다.
+  최종 method는 GRPO v2 + 5번 vote(아래 요약의 ①)이고, Baseline 5번 vote가 ②입니다.
+- 세 벤치마크 모두 5번 vote가 1회 평가보다 높습니다. baseline 1회 평가와의 차이(val / test / Pro)는 GRPO v2 1회 평가
+  +0.34 / +0.55 / +0.23, GRPO v2 + 5번 vote +2.07 / +2.04 / +2.31, Baseline 5번 vote +2.40 / +2.25 / +1.62입니다.
+  MMMU val의 +0.34는 base seed 간 표준편차(±0.94)보다 작습니다.
+- MMMU val의 1회 평가는 seed 5개의 평균 ± 표준편차입니다(baseline은 seed 0–4, GRPO v2는 seed 5–9). vote는 MMMU val과
+  MMMU-Pro 모두 seed 5–9로 했습니다.
 - 64.93은 1차 보고서(9/28) 때의 채점 기준입니다. 11/06에 정답이 여러 개인 주관식 3문항이 늘 오답으로 처리되던 채점 버그를 고쳤고,
   같은 응답을 다시 채점하면 65.16 ± 0.93입니다. GRPO v2와 vote의 값은 고친 채점기로 잰 것입니다. 같은 seed의 base와 짝지은 차이는
   4장 표의 Net 열에 있습니다(vote +3.04, GRPO v2 +0.98).
-- 각 수치의 근거 파일은 아래 "결과 확인" 절에 있습니다.
+- MMMU test의 네 값과 MMMU-Pro baseline 1회 평가(52.72)는 팀원이 측정한 최종값입니다. 나머지 값의 근거 파일은 아래
+  "결과 확인" 절에 있습니다.
+
+## 저장소 구성
+
+```
+MMDL-MMMU/
+├── README.md               이 문서: 최종 결과, 보고서 요약, 수치별 근거 파일, 재현 방법
+├── requirements.txt        평가 환경 (Python 3.11, CUDA 13.0, torch 2.11.0+cu130, vLLM 0.24.0)
+├── reports/                최종 보고서(pdf)와 문서. 목록은 reports/README.md
+├── results/                보고서 수치의 근거 결과 (문항별 응답 전문 포함). 목록은 results/README.md
+│   ├── mmmu_val_baseline/    MMMU val baseline seed 0–4: 64.93 ± 0.94
+│   └── mmmu_pro_standard/    MMMU-Pro standard, base와 GRPO v2 seed 5–9: 52.95, 55.03, 54.34
+├── src/                    평가 코드
+│   ├── run_eval.py           MMMU val 평가 1회: 프롬프트 → vLLM 생성 → 채점 → predictions.jsonl, scores.json
+│   ├── eval.sh               MMMU val 5 seed 평가 + 집계
+│   ├── analyze.py            집계(aggregate), 실패 분석(failures), 짝 비교(compare), 사례 추출(export)
+│   ├── eval_pro.py           MMMU-Pro 평가(standard / vision), 짝 비교(compare), 5번 vote(vote)
+│   ├── eval_pro.sh           MMMU-Pro seed 하나: smoke → GRPO v2 → base → 짝 비교
+│   └── eval_pro_seeds.sh     MMMU-Pro 한 모델의 여러 seed (vote 입력)
+├── experiments/            1차 과제와 학습 전 분석의 실험. 목록은 experiments/README.md
+│   ├── ablation/             프롬프트·생성 예산·해상도·결정성 실험 (1차 보고서 §2–§3의 근거)
+│   ├── failure_diagnosis/    실패 유형별 사례 25건(이미지·문제·응답 전문)과 태깅 결과
+│   ├── pilot_forgetting/     망각 파일럿: PathVQA LoRA-SFT 학습 코드와 MMMU 평가
+│   └── encoder_probe/        vision encoder 선형 탐침 코드와 결과
+└── cloud/                  RunPod 실행 도구: 환경 설치, 결과 브랜치 push, pod 자동 종료 (cloud/README.md)
+```
+
+- 명령은 모두 레포 루트에서 실행합니다.
+- 학습 코드(GRPO 등), vote·retry 분석, MMMU val의 학습·vote 실행 결과는 `solgyu-lee` 브랜치에 있습니다. 이 브랜치는
+  정리 전 구조(코드가 레포 루트에 있음)를 그대로 씁니다. 브랜치별 내용은 아래 "브랜치" 절에 있습니다.
 
 ## 보고서 요약
 
@@ -127,6 +160,10 @@ baseline은 64.93 ± 0.94입니다. 방법별 설정·결과·교훈은 `solgyu-
 
 점수 향상은 vote에서 나왔습니다. vote를 적용하면 GRPO v2가 base보다 오히려 0.33 낮습니다.
 
+### 7. 최종 결과
+
+맨 위 "최종 결과" 절의 표입니다.
+
 ### 8. 한계와 교훈
 
 한계
@@ -147,18 +184,18 @@ baseline은 64.93 ± 0.94입니다. 방법별 설정·결과·교훈은 `solgyu-
 
 | 보고서 | 수치 | 근거 파일 |
 |---|---|---|
-| baseline 1회 평가 (1·3·6·7장) | 64.93 ± 0.94 | [results/scores.json](results/scores.json): seed 0–4. 문항별 응답 전문은 `results/seed*/predictions.jsonl` |
+| baseline 1회 평가 (1·3·6·7장) | 64.93 ± 0.94 | [results/mmmu_val_baseline/scores.json](results/mmmu_val_baseline/scores.json): seed 0–4. 문항별 응답 전문은 `results/mmmu_val_baseline/seed*/predictions.jsonl` |
 | GRPO v2 1회 평가, + 5번 vote (1·3·6·7장) | 65.27 ± 1.21, 67.00 | [runs/grpo_v2_r019_full/vote_5to9.txt](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/grpo_v2_r019_full/vote_5to9.txt): seed 5–9가 각각 65.33, 64.44, 67.22, 65.22, 64.11 |
-| baseline + 5번 vote (1·6·7장) | 67.33 | [runs/base_vote/vote_5to9.txt](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/base_vote/vote_5to9.txt): 같은 seed(5–9) base 1회 평균은 64.29 |
-| truncation 139 → 109 (3장) | base 15회 평균 139.3(최소 123), GRPO v2 5회 평균 109.0(최대 116) | 각 실행 `scores.json`의 `truncated`. base는 [results/](results/)(seed 0–4), [runs/base_vote/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/base_vote)(5–9), [runs/base_retry/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/base_retry)(10–14), GRPO v2는 [runs/grpo_v2_r019_full/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/grpo_v2_r019_full) |
+| Baseline 5번 vote (1·6·7장) | 67.33 | [runs/base_vote/vote_5to9.txt](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/base_vote/vote_5to9.txt): 같은 seed(5–9) base 1회 평균은 64.29 |
+| truncation 139 → 109 (3장) | base 15회 평균 139.3(최소 123), GRPO v2 5회 평균 109.0(최대 116) | 각 실행 `scores.json`의 `truncated`. base는 [results/mmmu_val_baseline/](results/mmmu_val_baseline/)(seed 0–4), [runs/base_vote/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/base_vote)(5–9), [runs/base_retry/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/base_retry)(10–14), GRPO v2는 [runs/grpo_v2_r019_full/](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee/runs/grpo_v2_r019_full) |
 | 끝까지 답한 문항의 정답률 (3장), truncation retry (4장) | 70.8% → 70.9%, 66.58 | [vote/protocol.md](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/vote/protocol.md): 실행 전에 등록한 vote·retry 규칙과 결과 기록 |
 | 학습 데이터 (2장) | 38,870 → 3,670 | [grpo/data/pool_summary.json](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/grpo/data/pool_summary.json), 만드는 코드는 [grpo/prepare_virl.py](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/grpo/prepare_virl.py) |
 | Net 열 (4장) | +3.04, +1.44, +0.98, −9.60 … | 같은 seed base와의 점수 차이입니다(예: 67.33 − 64.29, 65.27 − 64.29, 55.56 − 65.16). 실행별 점수 색인은 [runs/README.md](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/README.md) |
 | group별 값 (4장) | Unsolved, Solved, Unstable 열 | 레포에 없습니다. 문항별 응답이 있어야 계산할 수 있는데, 11/09 이후 실행의 응답 전문과 이 분해를 계산한 코드가 레포에 없습니다 |
 | 방법별 최고 기록 (5장) | 55.56, 64.78, 62.04, 65.22, 64.00 | [runs/README.md](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/README.md)의 실행별 점수 |
-| MMMU-Pro (7장) | 52.95, 55.03, 54.34 | [mmmu_pro_seed5/](mmmu_pro_seed5/)(seed 5)와 [runs/pro_std_vote2/](runs/pro_std_vote2/)(seed 6–9). 문항별 응답 전문 포함, 아래 재현 ①로 GPU 없이 다시 계산 |
-| MMMU-Pro baseline 1회 평가 (7장) | 52.72 | 이 값을 만든 실행은 레포에 없습니다. 레포에 있는 base 1회 실행은 seed 5의 52.31입니다([mmmu_pro_seed5/base_seed5/scores.json](mmmu_pro_seed5/base_seed5/scores.json)) |
-| MMMU test (7장) | 63.27, 63.82, 65.31, 65.52 | 레포에 없습니다. MMMU test는 정답이 공개되지 않으며, 이 값을 만든 응답과 제출 파일이 레포에 없습니다 |
+| MMMU-Pro GRPO v2 1회 평가, 5번 vote 두 가지 (7장) | 52.95, 55.03, 54.34 | [results/mmmu_pro_standard/](results/mmmu_pro_standard/README.md): base와 GRPO v2의 seed 5–9, 문항별 응답 전문 포함. 아래 재현 ①로 GPU 없이 다시 계산 |
+| MMMU-Pro baseline 1회 평가 (7장) | 52.72 | 팀원이 측정한 최종값입니다. 이 실행의 응답 파일은 레포에 없습니다. 레포의 base seed 5 실행(52.31, [scores.json](results/mmmu_pro_standard/base_seed5/scores.json))은 5번 vote의 입력입니다 |
+| MMMU test (7장) | 63.27, 63.82, 65.31, 65.52 | 팀원이 측정한 최종값입니다. MMMU test는 정답이 공개되지 않아 EvalAI에 응답을 제출해 채점하며, 그 응답과 제출 파일은 레포에 없습니다 |
 
 ## 재현 (보고서 9장)
 
@@ -169,7 +206,7 @@ baseline은 64.93 ± 0.94입니다. 방법별 설정·결과·교훈은 `solgyu-
 | 고정한 revision | Qwen3-VL-4B-Instruct `ebb281ec`, MMMU `98e6ac0c`, MMMU-Pro `0d7426df`, ViRL39K `812ec617` |
 | determinism | `VLLM_BATCH_INVARIANT=1`로 같은 seed를 다시 돌리면 900개 응답 중 899개가 같습니다. 기계가 다르면 같은 seed라도 응답이 달라서(RunPod에서는 60문항 중 2개만 일치) MMMU val은 로컬 RTX 4090에서만 평가했고, 짝지어 비교할 두 모델은 같은 기계에서 돌렸습니다. 다른 기계에서 다시 돌리면 점수가 seed 간 편차 안에서 달라질 수 있습니다 |
 
-설정이 다른 실행은 `analyze.py`와 `eval_pro.py`가 평균이나 비교를 거부하므로, 조건이 다른 결과가 섞이지 않습니다.
+설정이 다른 실행은 `src/analyze.py`와 `src/eval_pro.py`가 평균이나 비교를 거부하므로, 조건이 다른 결과가 섞이지 않습니다.
 
 ### ① GPU 없이 저장된 결과로 확인 (main)
 
@@ -177,28 +214,31 @@ Python 3만 있으면 됩니다(표준 라이브러리만 씀).
 
 ```bash
 git clone https://github.com/jinyoung924/MMDL-MMMU && cd MMDL-MMMU
-python analyze.py aggregate results/seed* && git status --short results   # baseline 64.93 ± 0.94. 같은 내용으로 다시 쓰므로 변경 없음
-python eval_pro.py vote mmmu_pro_seed5/v2_seed5 runs/pro_std_vote2/v2_seed{6,7,8,9}       # MMMU-Pro GRPO v2 + 5번 vote 55.03
-python eval_pro.py vote mmmu_pro_seed5/base_seed5 runs/pro_std_vote2/base_seed{6,7,8,9}   # MMMU-Pro baseline + 5번 vote 54.34
-python eval_pro.py compare mmmu_pro_seed5/base_seed5 mmmu_pro_seed5/v2_seed5              # MMMU-Pro seed 5: base 52.31, GRPO v2 52.95
+python src/analyze.py aggregate results/mmmu_val_baseline/seed* && git status --short results   # baseline 64.93 ± 0.94. 같은 내용으로 다시 쓰므로 변경 없음
+python src/eval_pro.py vote results/mmmu_pro_standard/v2_seed{5,6,7,8,9}     # MMMU-Pro GRPO v2 + 5번 vote 55.03
+python src/eval_pro.py vote results/mmmu_pro_standard/base_seed{5,6,7,8,9}   # MMMU-Pro Baseline 5번 vote 54.34
+python src/eval_pro.py compare results/mmmu_pro_standard/base_seed5 results/mmmu_pro_standard/v2_seed5   # MMMU-Pro seed 5: base 52.31, GRPO v2 52.95
 ```
 
-MMMU-Pro seed 8·9는 앞선 seed로 vote가 이미 정해진 문항을 건너뛰었습니다(`--only-undecided`). 그래도 5번 vote의 결과는 모든 문항을 푼 것과 같습니다.
+MMMU-Pro seed 8·9는 앞선 seed로 vote가 이미 정해진 문항을 건너뛰었습니다(`--only-undecided`). 그래도 5번 vote의 결과는
+모든 문항을 푼 것과 같습니다. 자세한 설명은 [results/mmmu_pro_standard/README.md](results/mmmu_pro_standard/README.md)에 있습니다.
 
 ### ② MMMU val baseline 다시 돌리기 (GPU, main)
 
 ```bash
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
-bash eval.sh Qwen/Qwen3-VL-4B-Instruct repro/base                 # seed 0–4 × 900문항, seed당 약 77분 → 64.93 ± 0.94
-python analyze.py compare results/seed* vs repro/base/seed*       # 레포의 results/와 문항 단위로 비교
+bash src/eval.sh Qwen/Qwen3-VL-4B-Instruct repro/base                               # seed 0–4 × 900문항, seed당 약 77분 → 64.93 ± 0.94
+python src/analyze.py compare results/mmmu_val_baseline/seed* vs repro/base/seed*   # 레포의 결과와 문항 단위로 비교
 ```
 
-`eval.sh`는 `scores.json`이 이미 있는 seed를 건너뛰므로 새 폴더에 씁니다. main의 `run_eval.py`는 9/28 채점 기준(채점 버그 수정 전)이라 `results/`와 같은 기준으로 채점합니다.
+`src/eval.sh`는 `scores.json`이 이미 있는 seed를 건너뛰므로 새 폴더에 씁니다. main의 `src/run_eval.py`는 9/28 채점 기준
+(채점 버그 수정 전)이라 `results/mmmu_val_baseline/`과 같은 기준으로 채점합니다.
 
 ### ③ 최종 method: GRPO v2 + 5번 vote (`solgyu-lee` 브랜치)
 
 학습 코드(`grpo/`), vote·retry 분석(`analyze.py vote`, `analyze.py retry`), 채점 버그를 고친 `run_eval.py`는
-[`solgyu-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee) 브랜치에 있습니다.
+[`solgyu-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee) 브랜치에 있습니다. 이 브랜치는 정리 전 구조라
+코드가 레포 루트에 있습니다(`eval.sh`, `run_eval.py`, `analyze.py`).
 
 ```bash
 git switch solgyu-lee      # git-lfs가 있으면 GRPO v2 adapter(132MB)도 함께 받습니다. 없으면 grpo/README.md의 curl 명령으로 받습니다
@@ -232,75 +272,55 @@ python grpo/grpo.py merge --adapter grpo/runs/v2/ckpt/r019 --out ckpt/grpo_v2_r0
 
 ```bash
 git switch main
-ADAPTER=$HOME/v2_r019 bash eval_pro_seeds.sh standard repro/pro v2 5 6 7 8 9   # adapter가 없으면 solgyu-lee에서 받아 sha256을 확인
-bash eval_pro_seeds.sh standard repro/pro base 5 6 7 8 9
-python eval_pro.py vote repro/pro/v2_seed{5,6,7,8,9}         # 55.03
-python eval_pro.py vote repro/pro/base_seed{5,6,7,8,9}       # 54.34
-python eval_pro.py compare repro/pro/base_seed5 repro/pro/v2_seed5
+ADAPTER=$PWD/repro/v2_r019 EARLY_STOP=1 bash src/eval_pro_seeds.sh standard repro/pro v2   5 6 7 8 9   # adapter가 없으면 solgyu-lee에서 받아 sha256을 확인
+EARLY_STOP=1                            bash src/eval_pro_seeds.sh standard repro/pro base 5 6 7 8 9
+python src/eval_pro.py vote repro/pro/v2_seed{5,6,7,8,9}         # 레포의 값 55.03
+python src/eval_pro.py vote repro/pro/base_seed{5,6,7,8,9}       # 레포의 값 54.34
+python src/eval_pro.py compare repro/pro/base_seed5 repro/pro/v2_seed5
 ```
 
-`EARLY_STOP=1`을 주면 앞선 seed로 vote가 정해진 문항을 건너뜁니다(vote 결과는 같음). 레포의 실행이 이렇게 만들어졌습니다.
+`EARLY_STOP=1`이면 seed 8·9에서 앞선 seed로 vote가 정해진 문항을 건너뜁니다(vote 결과는 같음). 레포의 실행도 이렇게
+만들었습니다. RTX 4090 한 대에서 seed 6–9를 두 모델 모두 돌리는 데 1,111.8분이 걸렸습니다.
 
-## 저장소 구성
-
-### 브랜치
+## 브랜치
 
 | 브랜치 | 내용 |
 |---|---|
-| `main` (이 브랜치) | 평가 파이프라인과 baseline 결과(`results/`), 실패 진단, MMMU-Pro 평가 코드와 결과, 최종 보고서, RunPod 실행 도구 |
-| [`solgyu-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee) | **학습과 vote 실험 전체.** GRPO·RFT·SDFT(`grpo/`), StructReward·어려운 문항 GRPO(`structreward/`), 악보 판독 SFT(`music/`, `targets/`), vote·retry(`analyze.py`, `vote/`), 채점 버그 수정과 재채점, 모든 MMMU val 실행 결과(`runs/`, 색인은 `runs/README.md`), GRPO v2 adapter(Git LFS) |
+| `main` (이 브랜치) | 평가 코드(`src/`), 보고서 수치의 근거 결과(`results/`: MMMU val baseline, MMMU-Pro), 1차 과제 실험(`experiments/`), 최종 보고서와 문서(`reports/`), RunPod 실행 도구(`cloud/`) |
+| [`solgyu-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/solgyu-lee) | **학습과 vote 실험 전체.** GRPO·RFT·SDFT(`grpo/`), StructReward·어려운 문항 GRPO(`structreward/`), 악보 판독 SFT(`music/`, `targets/`), vote·retry(`analyze.py`, `vote/`), 채점 버그 수정과 재채점, 모든 MMMU val 실행 결과(`runs/`, 색인은 `runs/README.md`), GRPO v2 adapter(Git LFS). 정리 전 구조(코드가 레포 루트) |
 | [`reports`](https://github.com/jinyoung924/MMDL-MMMU/tree/reports) | 학습 데이터 후보의 contamination 간이 검사(`decontam/`, `reports/decontam_review.md`), 데이터셋 조사표 완성본 |
 | [`dongjun-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/dongjun-lee) | 데이터셋별 SFT 효과 측정 파이프라인(`data_ablation/`, 실행 결과는 올라오지 않음), 1차 과제 개인 제출물(`submission/`) |
 | [`yeongmin-lee`](https://github.com/jinyoung924/MMDL-MMMU/tree/yeongmin-lee) | GRPO 학습 데이터 후보 비교(`data/candidates.md`) |
 | [`jinyoung-kim`](https://github.com/jinyoung924/MMDL-MMMU/tree/jinyoung-kim) | 초기 개인 baseline 파이프라인(9/21–26) |
-| `results/podtest`, `results/pro_vision`, `results/pro_std_vote` | main에 병합하지 않은 RunPod 실행입니다. podtest는 RunPod 재현성 점검(같은 seed인데 60문항 중 2개만 일치), pro_vision은 MMMU-Pro vision 설정의 GRPO v2 seed 5 한 번(보고서에 쓰지 않음), pro_std_vote는 중단된 실행입니다 |
+| `results/podtest`, `results/pro_vision`, `results/pro_std_vote` | main에 병합하지 않은 RunPod 결과 브랜치입니다(`results/` 폴더와는 별개). podtest는 RunPod 재현성 점검(같은 seed인데 60문항 중 2개만 일치), pro_vision은 MMMU-Pro vision 설정의 GRPO v2 seed 5 한 번(보고서에 쓰지 않음), pro_std_vote는 중단된 실행입니다 |
 
-### main의 디렉토리
-
-```
-MMDL-MMMU/
-├── README.md            이 문서: 최종 보고서 요약, 수치별 근거 파일, 재현 방법
-├── run_eval.py          MMMU val 평가 1회: 프롬프트 → vLLM 생성 → 채점 → predictions.jsonl, scores.json
-├── eval.sh              5 seed 평가 + 집계를 한 줄로
-├── analyze.py           집계(aggregate), 실패 분석(failures), 짝 비교(compare), 사례 추출(export)
-├── eval_pro.py          MMMU-Pro 평가(standard / vision), 짝 비교(compare), 5번 vote(vote)
-├── eval_pro.sh          MMMU-Pro seed 하나: smoke → GRPO v2 → base → 짝 비교
-├── eval_pro_seeds.sh    MMMU-Pro 한 모델의 여러 seed (vote 입력, EARLY_STOP=1이면 정해진 문항 건너뜀)
-├── requirements.txt     평가 환경 (Python 3.11, CUDA 13.0, torch 2.11.0+cu130, vLLM 0.24.0)
-├── results/             baseline MMMU val seed 0–4 (64.93 ± 0.94), 문항별 응답 전문 포함
-├── mmmu_pro_seed5/      MMMU-Pro standard seed 5, base와 GRPO v2 (팀원 서버에서 실행)
-├── runs/pro_std_vote2/  MMMU-Pro standard seed 6–9, base와 GRPO v2 (RunPod에서 실행)
-├── ablation/            프롬프트·생성 예산·해상도·결정성 실험 (1차 보고서 §2–§3의 근거)
-├── failure_diagnosis/   실패 유형별 사례 25건(이미지·문제·응답 전문)과 태깅 결과
-├── pilot_forgetting/    forgetting 파일럿: PathVQA LoRA-SFT 학습 코드와 MMMU 평가
-├── encoder_probe/       vision encoder 선형 탐침 코드와 결과
-├── reports/             최종 보고서(pdf), 1차 과제 보고서와 제출 전 상세판, 학습 전 전략, 문헌 노트, 태깅 절차, 데이터셋 조사
-├── docs/                실험 논리 전개(10/13 이후), 발표 대본 초안
-└── cloud/               RunPod 실행 도구: 환경 설치, 결과 브랜치 push, pod 자동 종료
-```
-
-### 레포에 없는 것
+## 레포에 없는 것
 
 - 가중치: GRPO v2 20회차 adapter만 `solgyu-lee`에 Git LFS로 있습니다(`grpo/runs/v2/ckpt/r019/`, 132MB, sha256은
   `runs/grpo_v2_r019_full/seed5/adapter_manifest.json`). LoRA를 합친 checkpoint와 다른 실험의 adapter는 스크립트로 다시 만듭니다.
 - 11/09 이후 MMMU val 실행의 응답 전문(약 300MB): 점수(`scores.json`)와 비교 출력(`vote_*.txt` 등)만 있으며, 재현 ③으로 다시 만듭니다.
-- 학습 중간 산출물(48GB)과 탐침 입력 데이터(`encoder_probe/data/`, 831MB): 각 폴더의 스크립트로 다시 만듭니다.
-- 보고서 4장 group별 분해의 계산 코드, MMMU test의 응답과 제출 파일, MMMU-Pro baseline 52.72의 실행.
+- 학습 중간 산출물(48GB)과 탐침 입력 데이터(`experiments/encoder_probe/data/`, 831MB): 각 폴더의 스크립트로 다시 만듭니다.
+- 보고서 4장 group별 분해의 계산 코드.
+- MMMU test와 MMMU-Pro baseline 1회 평가(52.72)의 응답 파일. 팀원이 측정한 값입니다.
 - 실행 로그(`*.log`), 초기 임시 분석, 수업 과제 안내문, 참고 논문 PDF.
 
 ## 문서 읽는 순서
 
 1. [reports/MMDL_최종발표_final_2.pdf](reports/MMDL_최종발표_final_2.pdf): 최종 보고서
-2. [docs/00_논리전개순서.md](docs/00_논리전개순서.md): 10/13 이후의 시도를 시간 순서로 정리. 왜 다음 실험으로 넘어갔는지와 근거
+2. [reports/논리전개순서.md](reports/논리전개순서.md): 10/13 이후의 시도를 시간 순서로 정리. 왜 다음 실험으로 넘어갔는지와 근거
 3. `solgyu-lee`의 [reports/training_experiments.md](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/reports/training_experiments.md):
    학습 실험별 설정·결과·교훈. 실행별 점수는 [runs/README.md](https://github.com/jinyoung924/MMDL-MMMU/blob/solgyu-lee/runs/README.md)
 4. [reports/mmmu_baseline.md](reports/mmmu_baseline.md): 1차 과제 보고서(9/28 제출본). 평가 파이프라인의 선택과 근거, 공식 수치(67.4)와의
    격차 분석. 제출 전 상세판은 [reports/상세버전.md](reports/상세버전.md)
 5. [reports/improvement_strategy.md](reports/improvement_strategy.md): 학습 전에 세운 전략(9/26). 부록 A에 9월 실행 전체 목록
-6. [failure_diagnosis/README.md](failure_diagnosis/README.md): 실패 사례집. 판정 절차는 [reports/failure_tagging_protocol.md](reports/failure_tagging_protocol.md)
+6. [experiments/failure_diagnosis/README.md](experiments/failure_diagnosis/README.md): 실패 사례집. 판정 절차는
+   [reports/failure_tagging_protocol.md](reports/failure_tagging_protocol.md)
 7. 그 밖에: [reports/literature_notes.md](reports/literature_notes.md)(문헌), [reports/dataset_search.md](reports/dataset_search.md)(데이터셋 후보와
-   contamination 검사 절차), [pilot_forgetting/README.md](pilot_forgetting/README.md), [encoder_probe/results.md](encoder_probe/results.md),
-   [docs/02_발표내용_v1.md](docs/02_발표내용_v1.md)(발표 대본 초안), [cloud/README.md](cloud/README.md)(RunPod 운영 절차)
+   contamination 검사 절차), [experiments/pilot_forgetting/README.md](experiments/pilot_forgetting/README.md),
+   [experiments/encoder_probe/results.md](experiments/encoder_probe/results.md), [reports/발표내용_v1.md](reports/발표내용_v1.md)(발표 대본 초안),
+   [cloud/README.md](cloud/README.md)(RunPod 운영 절차)
+
+폴더별 목록은 [reports/README.md](reports/README.md), [results/README.md](results/README.md), [experiments/README.md](experiments/README.md)에 있습니다.
 
 ## 결과 파일 형식
 
@@ -309,10 +329,12 @@ MMDL-MMMU/
   `topic_difficulty`도 있고, 서술형 문항의 `parsed`는 `null`입니다(점수에는 영향 없음. vote 같은 후처리에서는 `response`에서 다시 파싱).
   MMMU-Pro에는 `setting`, `n_options`가 있습니다.
 - `<run>/scores.json`: 과목별 정확도, 전체 정확도, 잘린 응답 수, 실행 설정 전체(`config`). MMMU val은 30과목 평균, MMMU-Pro는 문항 평균입니다.
-- RunPod 실행에는 실행한 코드의 commit, GPU, 시작·종료 시각을 적은 `cloud_run.json`과 `requirements.lock.txt`가 함께 있습니다.
+- RunPod 실행에는 실행한 코드의 commit, GPU, 시작·종료 시각을 적은 `cloud_run.json`과 `requirements.lock.txt`가 함께 있습니다
+  (MMMU-Pro seed 6–9는 [results/mmmu_pro_standard/runpod/](results/mmmu_pro_standard/runpod/)).
 - 문항 `id`가 MMMU·MMMU-Pro 원본과 같아서, 다른 파이프라인의 결과와 문항 단위로 맞대어 볼 수 있습니다.
 
 ## RunPod 실행
 
-MMMU-Pro seed 6–9는 RunPod에서 돌렸습니다. pod는 결과를 `results/<RUN_NAME>` 브랜치로 push하고, 남길 결과만 main에 병합합니다.
-절차와 git 규칙은 [cloud/README.md](cloud/README.md) §0에 있습니다.
+MMMU-Pro seed 6–9는 RunPod에서 돌렸습니다. pod는 결과를 `results/<RUN_NAME>` 브랜치로 push하고, 남길 결과만 main의
+`runs/<RUN_NAME>/`로 병합합니다. 보고서에 쓴 결과는 그 뒤 `results/` 아래로 옮깁니다. 절차와 git 규칙은
+[cloud/README.md](cloud/README.md) §0에 있습니다.

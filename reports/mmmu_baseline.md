@@ -3,6 +3,8 @@
 > **(12/08 추가)** 9/28에 제출한 1차 과제 보고서입니다. 11/06에 정답이 여러 개인 주관식 3문항이 늘 오답 처리되던 채점 버그를 고쳐
 > 다시 채점하자 5 seed 평균이 64.93 ± 0.94에서 65.16 ± 0.93이 됐습니다. 이후의 실험과 최종 결과는 최종 보고서
 > [MMDL_최종발표_final_2.pdf](MMDL_최종발표_final_2.pdf)와 [README](../README.md)에 있습니다.
+> 12/08에 저장소를 정리하면서 코드는 `src/`, 실험 폴더는 `experiments/`, 1차 보고서의 5 seed 결과는 `results/mmmu_val_baseline/`으로
+> 옮겼습니다. 본문의 경로는 작성 당시 기준이고, 링크는 새 위치로 고쳤습니다.
 
 - **팀명**: 11조
 - **팀원**: 김진영, 이동준, 이솔규, 이영민
@@ -13,9 +15,9 @@
 > `bash eval.sh /abs/path/to/finetuned_ckpt results_ft`. 프롬프트·생성 파라미터·파서·데이터 revision은 전부
 > `run_eval.py`의 기본값에 고정되어 있고, 실제 사용된 값은 매 실행 `scores.json`의 `config`에 기록됩니다.
 >
-> 코드는 [`run_eval.py`](../run_eval.py)(1회 실행: 프롬프트 구성 → vLLM 생성 → 채점), [`analyze.py`](../analyze.py)(seed 집계·실패 분석),
-> [`eval.sh`](../eval.sh)(한 커맨드 진입점) 세 파일, 의존성은 [`requirements.txt`](../requirements.txt) 하나입니다.
-> 아래 모든 설정값은 실측으로 골랐고, 근거가 된 실행 결과는 [`ablation/`](../ablation/)에 응답 전문과 함께 들어 있습니다.
+> 코드는 [`run_eval.py`](../src/run_eval.py)(1회 실행: 프롬프트 구성 → vLLM 생성 → 채점), [`analyze.py`](../src/analyze.py)(seed 집계·실패 분석),
+> [`eval.sh`](../src/eval.sh)(한 커맨드 진입점) 세 파일, 의존성은 [`requirements.txt`](../requirements.txt) 하나입니다.
+> 아래 모든 설정값은 실측으로 골랐고, 근거가 된 실행 결과는 [`ablation/`](../experiments/ablation/)에 응답 전문과 함께 들어 있습니다.
 
 ---
 
@@ -281,6 +283,6 @@ seed별 종합: **64.33 / 66.56 / 64.78 / 64.22 / 64.78** → 평균 64.93, sd 0
 - **fine-tuning 재평가 시 주의**: `max_new_tokens`가 점수를 가장 크게 좌우하므로(1회 기준 53.33~65.44) 체크포인트 비교 시
   **반드시 고정**해야 합니다. 더 장황해진 모델이 잘림이 늘어 점수가 떨어지는 착시가 생깁니다. 같은 5 seed·배치 불변 모드로
   평가하며, `analyze.py`는 모델 경로 외 설정이 다르면 비교를 거부합니다. 망각 측정 시 "base가 맞힌 문항"은 비교에 쓰지 않는
-  seed로 골라야 합니다(같은 실행으로 고르면 평균 회귀로 약 10점의 가짜 망각 발생, [`pilot_forgetting/`](../pilot_forgetting/README.md)).
+  seed로 골라야 합니다(같은 실행으로 고르면 평균 회귀로 약 10점의 가짜 망각 발생, [`pilot_forgetting/`](../experiments/pilot_forgetting/README.md)).
 - **실패 진단(후속 과제용)**: 두 실행에서 모두 틀린 문항 무작위 48건을 태깅한 결과 지각 오류 44%, 생성 실패 21%,
-  지식 17%, 문항 결함 13%였습니다. 사례집은 [`failure_diagnosis/`](../failure_diagnosis/README.md).
+  지식 17%, 문항 결함 13%였습니다. 사례집은 [`failure_diagnosis/`](../experiments/failure_diagnosis/README.md).

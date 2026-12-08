@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """MMMU-Pro evaluation (test split, 1,730 questions) with the same engine and sampling as run_eval.py.
 
-  python eval_pro.py --setting standard --seed 5 --out runs/pro_standard/base_seed5
-  python eval_pro.py --setting vision   --seed 5 --out runs/pro_vision/v2_seed5 --lora-adapter /path/to/r019
-  python eval_pro.py compare runs/pro_std_vote2/base_seed6 runs/pro_std_vote2/v2_seed6    # paired, same questions
-  python eval_pro.py vote mmmu_pro_seed5/v2_seed5 runs/pro_std_vote2/v2_seed{6,7,8,9}      # majority of 5 seeds
-  python eval_pro.py --setting standard --seed 8 --out D/v2_seed8 --lora-adapter A --only-undecided D/v2_seed{5,6,7}
+  python src/eval_pro.py --setting standard --seed 5 --out repro/pro/base_seed5
+  python src/eval_pro.py --setting vision   --seed 5 --out repro/pro_vision/v2_seed5 --lora-adapter /path/to/r019
+  python src/eval_pro.py compare results/mmmu_pro_standard/base_seed5 results/mmmu_pro_standard/v2_seed5   # paired
+  python src/eval_pro.py vote results/mmmu_pro_standard/v2_seed{5,6,7,8,9}                                    # majority of 5
+  python src/eval_pro.py --setting standard --seed 8 --out D/v2_seed8 --lora-adapter A --only-undecided D/v2_seed{5,6,7}
       # early-stopped vote: seed 8 (9) solves only questions the earlier seeds leave open; vote result is unchanged
 
 Settings (MMMU/MMMU_Pro configs):

@@ -74,7 +74,7 @@ python -m pip install -q --upgrade pip
 # The +cu130 torch pin lives on the PyTorch index; vLLM 0.24.0 itself comes from PyPI.
 python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
 if [[ "${TRAIN:-0}" == "1" ]]; then
-  # Training extras exactly as pilot_forgetting/README.md installs them (no-deps keeps the eval pins intact).
+  # Training extras exactly as experiments/pilot_forgetting/README.md installs them (no-deps keeps the eval pins intact).
   python -m pip install --no-deps peft accelerate
 fi
 

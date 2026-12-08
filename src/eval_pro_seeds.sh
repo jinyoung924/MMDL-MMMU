@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# MMMU-Pro, one model over several seeds (inputs to `python eval_pro.py vote`). Pods can split the seeds.
-#   bash eval_pro_seeds.sh <standard|vision> <out dir> <base|v2> <seed> [seed ...]
+# MMMU-Pro, one model over several seeds (inputs to `python src/eval_pro.py vote`). Pods can split the seeds.
+#   bash src/eval_pro_seeds.sh <standard|vision> <out dir> <base|v2> <seed> [seed ...]   (from the repository root)
 #   SUBSET=N: only N questions, a fixed random sample shared by every run (cheaper, wider CI)
 #   EARLY_STOP=1: from the 4th response on, solve only questions the earlier runs leave open
 #                 (eval_pro.py --only-undecided); exact for a vote over exactly 5 runs = PRIOR + seeds given
 #   PRIOR="dir ...": earlier runs of the same model and settings made elsewhere (e.g. seed 5 on another server),
 #                 counted first. Keep them outside runs/ (runs/ is written only by this pipeline).
-#   e.g. EARLY_STOP=1 PRIOR=mmmu_pro_seed5/v2_seed5 bash eval_pro_seeds.sh standard runs/pro_std_vote2 v2 6 7 8 9
-#   e.g. RUN_NAME=pro_std_v2_a RUN_CMD="bash eval_pro_seeds.sh standard runs/pro_std_v2_a v2 5 6" bash cloud/runpod.sh
+#   e.g. EARLY_STOP=1 PRIOR=results/mmmu_pro_standard/v2_seed5 bash src/eval_pro_seeds.sh standard runs/pro_std_vote2 v2 6 7 8 9
+#   e.g. RUN_NAME=pro_std_v2_a RUN_CMD="bash src/eval_pro_seeds.sh standard runs/pro_std_v2_a v2 5 6" bash cloud/runpod.sh
 # v2 = GRPO v2 r019 adapter, downloaded from solgyu-lee (Git LFS) into $ADAPTER if missing; eval_pro.py checks its sha256.
 # Finished seeds are skipped on re-run. AFTER_SEED (set by cloud/runpod.sh) pushes each finished seed.
 set -euo pipefail
+SRC="$(dirname "$0")"
 SETTING=$1; OUT=$2; WHICH=$3; shift 3
 ADAPTER=${ADAPTER:-/workspace/v2_r019}
 SUBSET=${SUBSET:-0}
@@ -40,13 +41,13 @@ elif [ "$WHICH" != base ]; then
 fi
 
 # smoke: 4 questions, catches a broken adapter/dataset before hours of GPU time
-[ -f "$OUT/smoke_$WHICH/scores.json" ] || python eval_pro.py --setting "$SETTING" --seed 0 --limit 4 ${LORA[@]+"${LORA[@]}"} \
+[ -f "$OUT/smoke_$WHICH/scores.json" ] || python "$SRC/eval_pro.py" --setting "$SETTING" --seed 0 --limit 4 ${LORA[@]+"${LORA[@]}"} \
   --out "$OUT/smoke_$WHICH"
 
 for SEED in "$@"; do
   EARLY=()
   if [ "$EARLY_STOP" = 1 ] && [ ${#DONE[@]} -ge 3 ]; then EARLY=(--only-undecided "${DONE[@]}"); fi
-  [ -f "$OUT/${WHICH}_seed$SEED/scores.json" ] || python eval_pro.py --setting "$SETTING" --seed "$SEED" --subset "$SUBSET" \
+  [ -f "$OUT/${WHICH}_seed$SEED/scores.json" ] || python "$SRC/eval_pro.py" --setting "$SETTING" --seed "$SEED" --subset "$SUBSET" \
     ${LORA[@]+"${LORA[@]}"} ${EARLY[@]+"${EARLY[@]}"} --out "$OUT/${WHICH}_seed$SEED"
   push "$OUT/${WHICH}_seed$SEED"
   DONE+=("$OUT/${WHICH}_seed$SEED")

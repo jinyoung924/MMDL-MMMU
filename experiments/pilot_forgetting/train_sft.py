@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""Forgetting pilot (pre-registered in pilot_forgetting/README.md): LoRA-SFT of Qwen3-VL-4B on PathVQA yes/no.
+"""Forgetting pilot (pre-registered in experiments/pilot_forgetting/README.md): LoRA-SFT of Qwen3-VL-4B on PathVQA yes/no.
 
 Trains toward EXTERNAL targets (the dataset's answer), logs target-task accuracy on a fixed PathVQA test sample,
 and saves the LoRA adapter at fixed steps. Forgetting is measured separately: merge an adapter and run the
-frozen MMMU pipeline on it (run_eval.py --model <merged dir>), then `analyze.py compare` against the base seeds.
+frozen MMMU pipeline on it (src/run_eval.py --model <merged dir>), then `src/analyze.py compare` against the base seeds.
 
-python pilot_forgetting/train_sft.py --out pilot_forgetting/runs/sft_lr1e-4
-python pilot_forgetting/train_sft.py --merge pilot_forgetting/runs/sft_lr1e-4/step2000   # -> ..._merged/
+python experiments/pilot_forgetting/train_sft.py --out experiments/pilot_forgetting/runs/sft_lr1e-4
+python experiments/pilot_forgetting/train_sft.py --merge experiments/pilot_forgetting/runs/sft_lr1e-4/step2000   # -> ..._merged/
 Runs in the `vllm-train` env (= the eval env + peft/accelerate), so the eval env stays untouched.
 """
 import argparse, json, random, time
@@ -117,7 +117,7 @@ def merge(adapter):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="pilot_forgetting/runs/sft_lr1e-4")
+    ap.add_argument("--out", default="experiments/pilot_forgetting/runs/sft_lr1e-4")
     ap.add_argument("--merge", default="", help="adapter dir to merge instead of training")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--lr", type=float, default=1e-4)

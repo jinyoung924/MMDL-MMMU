@@ -3,13 +3,13 @@
 #
 #   RUN_NAME=baseline_repro bash cloud/runpod.sh                     # 5-seed baseline -> runs/<RUN_NAME>/
 #   MODEL=/workspace/ckpt_merged RUN_NAME=sft_lr1e-4 bash cloud/runpod.sh      # fine-tuned checkpoint
-#   TRAIN=1 RUN_NAME=sft RUN_CMD='python pilot_forgetting/train_sft.py --out runs/$RUN_NAME/train && \
-#     python pilot_forgetting/train_sft.py --merge runs/$RUN_NAME/train/step2000 && \
-#     bash eval.sh $PWD/runs/$RUN_NAME/train/step2000_merged runs/$RUN_NAME/eval' bash cloud/runpod.sh
+#   TRAIN=1 RUN_NAME=sft RUN_CMD='python experiments/pilot_forgetting/train_sft.py --out runs/$RUN_NAME/train && \
+#     python experiments/pilot_forgetting/train_sft.py --merge runs/$RUN_NAME/train/step2000 && \
+#     bash src/eval.sh $PWD/runs/$RUN_NAME/train/step2000_merged runs/$RUN_NAME/eval' bash cloud/runpod.sh
 #
 # Deploy page env vars: GITHUB_TOKEN, RUNPOD_USER_API_KEY, PUBLIC_KEY (cloud/README.md §1.2).
 # Every knob is an env var with a default (table in cloud/README.md). The evaluation code itself
-# (run_eval.py / analyze.py / eval.sh) is untouched: this file only wraps it.
+# (src/: run_eval.py / analyze.py / eval.sh) is untouched: this file only wraps it.
 set -euo pipefail
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_DIR"
@@ -44,13 +44,13 @@ export RUN_NAME="$(envor RUN_NAME "$(date -u +%Y%m%d-%H%M)-${RUNPOD_POD_ID:-$(ho
 MODEL="$(envor MODEL Qwen/Qwen3-VL-4B-Instruct)"
 OUT="$(envor OUT "runs/$RUN_NAME")"
 export SEEDS="$(envor SEEDS "0 1 2 3 4")"
-RUN_CMD="$(envor RUN_CMD "bash eval.sh \"$MODEL\" \"$OUT\"")"
+RUN_CMD="$(envor RUN_CMD "bash src/eval.sh \"$MODEL\" \"$OUT\"")"
 export TRAIN="$(envor TRAIN 0)"
 SKIP_SMOKE="$(envor SKIP_SMOKE 0)"
 AUTO_TERMINATE="$(envor AUTO_TERMINATE 1)"        # terminate the pod after a successful run
 TERMINATE_ON_FAIL="$(envor TERMINATE_ON_FAIL 0)"  # 0 = keep a failed pod alive so you can ssh in and look
 export RESULTS_BRANCH="results/$RUN_NAME"
-export AFTER_SEED="$REPO_DIR/cloud/push_results.sh"   # eval.sh calls this after every finished seed
+export AFTER_SEED="$REPO_DIR/cloud/push_results.sh"   # src/eval.sh calls this after every finished seed
 export HF_HOME="$(envor HF_HOME /workspace/hf)"
 export VENV_DIR="$(envor VENV_DIR "")"
 export TOKENIZERS_PARALLELISM=false
@@ -152,7 +152,7 @@ PY
 # --- smoke test: 1 question per subject, seed 0. Catches env/model/data problems in ~5 min ------------
 if [[ "$SKIP_SMOKE" != "1" ]]; then
   echo "== smoke test =="
-  python run_eval.py --model "$MODEL" --seed 0 --limit 1 --out "$OUT/smoke" --subjects Art Math
+  python src/run_eval.py --model "$MODEL" --seed 0 --limit 1 --out "$OUT/smoke" --subjects Art Math
   echo "smoke OK"
 fi
 

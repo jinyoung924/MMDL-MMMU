@@ -5,10 +5,10 @@ If a linear classifier on frozen vision features reads a symbol that the model i
 is in the encoder and the bottleneck is decoding (LLM side). If the probe also fails, the encoder loses it.
 Tasks mirror diagnosed failures: sheet-music reading (synthetic, exact labels) and histology tissue type.
 
-python encoder_probe/probe.py data                 # render music tasks + fetch histology -> encoder_probe/data/
-python encoder_probe/probe.py features --device cpu  # vision features per layer -> encoder_probe/data/<task>.npz
-python encoder_probe/probe.py ask                  # same test items asked to the model (vLLM, greedy) -> ask.jsonl
-python encoder_probe/probe.py fit                  # probe accuracy per layer + model accuracy -> encoder_probe/results.md
+python experiments/encoder_probe/probe.py data                 # render music tasks + fetch histology -> experiments/encoder_probe/data/
+python experiments/encoder_probe/probe.py features --device cpu  # vision features per layer -> experiments/encoder_probe/data/<task>.npz
+python experiments/encoder_probe/probe.py ask                  # same test items asked to the model (vLLM, greedy) -> ask.jsonl
+python experiments/encoder_probe/probe.py fit                  # probe accuracy per layer + model accuracy -> experiments/encoder_probe/results.md
 Runs in the `vllm-train` env (verovio, cairosvg, scikit-learn added there).
 """
 import io, json, random, sys

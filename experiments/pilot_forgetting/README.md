@@ -18,8 +18,8 @@
 | 학습 지시문 | MMMU의 CoT 지시문과 **일부러 다르게** 둠. 학습 뒤 MMMU에서 풀이 행동이 달라지면 지시문이 섞인 탓이 아니라 망각 |
 | 체크포인트 | 250, 1000, 2000 스텝 (어댑터 저장 → 전체 가중치로 병합해 평가) |
 | 표적 향상 | PathVQA test yes/no 500문항(고정 무작위 표본), greedy 정확도 |
-| 망각 측정 | 고정된 MMMU 파이프라인(`run_eval.py` 기본값, 결정적 모드) 900문항. 2000 스텝은 seed 0·1, 250·1000 스텝은 seed 0 |
-| 비교 기준 | 공식 base 실행 `results/seed0..4`. 같은 seed끼리, 같은 문항끼리 짝 비교(`analyze.py compare`) |
+| 망각 측정 | 고정된 MMMU 파이프라인(`src/run_eval.py` 기본값, 결정적 모드) 900문항. 2000 스텝은 seed 0·1, 250·1000 스텝은 seed 0 |
+| 비교 기준 | 공식 base 실행 `results/mmmu_val_baseline/seed0..4`. 같은 seed끼리, 같은 문항끼리 짝 비교(`src/analyze.py compare`) |
 | 표적 과목 (망각 판정에서 제외) | Basic_Medical_Science, Clinical_Medicine, Diagnostics_and_Laboratory_Medicine, Pharmacy, Public_Health |
 
 ## 판정 기준 (사전 등록)
@@ -35,7 +35,7 @@
 
 ## 측정 설계에서 미리 확인한 함정 (base 대 base 귀무 비교)
 
-같은 모델의 서로 다른 실행을 비교해 도구를 검증했습니다(`ablation/cot_8192_seed0_run2`·`seed1` vs `run1`).
+같은 모델의 서로 다른 실행을 비교해 도구를 검증했습니다(`experiments/ablation/cot_8192_seed0_run2`·`seed1` vs `run1`).
 
 - **선택 편향**: "base가 맞힌 문항"을 비교에 쓰는 실행으로 고르면, 모델이 바뀌지 않았는데도 **−9.7점 [−12.8, −7.1]**의 "망각"이 나왔습니다.
   평균으로의 회귀 때문입니다. 그래서 안정 정답은 **비교에 쓰지 않는 seed(2·3·4)**로만 고릅니다. 이렇게 고치면 −0.8점 [−4.2, +2.4]입니다.
@@ -55,12 +55,12 @@
 # 학습 환경: 평가 환경(vllm)을 복제하고 peft·accelerate만 --no-deps로 추가 (평가 환경은 건드리지 않음)
 conda create -n vllm-train --clone vllm && conda run -n vllm-train pip install --no-deps peft accelerate
 
-R=pilot_forgetting/runs/sft_lr1e-4
-conda run -n vllm-train python pilot_forgetting/train_sft.py --out $R                 # 학습 + PathVQA 평가 + 어댑터 저장
-conda run -n vllm-train python pilot_forgetting/train_sft.py --merge $R/step2000     # → $R/step2000_merged/
-python run_eval.py --model $PWD/$R/step2000_merged --seed 0 --out pilot_forgetting/eval/step2000/seed0   # 평가 환경
-python run_eval.py --model $PWD/$R/step2000_merged --seed 1 --out pilot_forgetting/eval/step2000/seed1
-python analyze.py compare results/seed{0,1,2,3,4} vs pilot_forgetting/eval/step2000/seed{0,1} \
+R=experiments/pilot_forgetting/runs/sft_lr1e-4
+conda run -n vllm-train python experiments/pilot_forgetting/train_sft.py --out $R                 # 학습 + PathVQA 평가 + 어댑터 저장
+conda run -n vllm-train python experiments/pilot_forgetting/train_sft.py --merge $R/step2000     # → $R/step2000_merged/
+python src/run_eval.py --model $PWD/$R/step2000_merged --seed 0 --out experiments/pilot_forgetting/eval/step2000/seed0   # 평가 환경
+python src/run_eval.py --model $PWD/$R/step2000_merged --seed 1 --out experiments/pilot_forgetting/eval/step2000/seed1
+python src/analyze.py compare results/mmmu_val_baseline/seed{0,1,2,3,4} vs experiments/pilot_forgetting/eval/step2000/seed{0,1} \
     --target "Basic_Medical_Science,Clinical_Medicine,Diagnostics_and_Laboratory_Medicine,Pharmacy,Public_Health"
 ```
 

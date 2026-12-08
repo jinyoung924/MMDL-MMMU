@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Commit ONE result directory and push it to the current results/<RUN_NAME> branch.
 #   bash cloud/push_results.sh runs/<RUN_NAME>/seed0
-# Called by eval.sh after every finished seed (AFTER_SEED) and by cloud/runpod.sh at the end, so a pod
+# Called by src/eval.sh after every finished seed (AFTER_SEED) and by cloud/runpod.sh at the end, so a pod
 # that dies later cannot lose finished work. Safe to call repeatedly and from several pods at once.
 #
 # Rules that keep code history and experiment history apart (cloud/README.md §결과 브랜치):

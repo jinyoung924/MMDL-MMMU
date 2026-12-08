@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """Post-processing over N seeds of the frozen pipeline (run_eval.py). Stdlib only, except `export`.
 
-python analyze.py aggregate results/seed*                   # -> results/table.md + results/scores.json (mean ± sd)
-python analyze.py failures  results/seed* [--tags T.jsonl]  # stability classes, truncation/loop breakdown, axes table
-python analyze.py compare   results/seed* vs tuned/seed0 tuned/seed1 --target "Subj1,Subj2"   # paired Δ + forgetting
-python analyze.py export    results/seed* --out DIR --sample 48            # first 48 of a seeded shuffle -> DIR/untagged/<id>/
-python analyze.py export    results/seed* --out DIR --tags T.jsonl --per-type 5   # first 5 per tag, same order -> DIR/<type>/<id>/
+python src/analyze.py aggregate results/mmmu_val_baseline/seed*   # -> results/mmmu_val_baseline/{table.md,scores.json} (mean ± sd)
+python src/analyze.py failures  results/mmmu_val_baseline/seed* [--tags T.jsonl]  # stability classes, truncation/loop breakdown, axes table
+python src/analyze.py compare   results/mmmu_val_baseline/seed* vs tuned/seed0 tuned/seed1 --target "Subj1,Subj2"   # paired Δ + forgetting
+python src/analyze.py export    results/mmmu_val_baseline/seed* --out DIR --sample 48            # first 48 of a seeded shuffle -> DIR/untagged/<id>/
+python src/analyze.py export    results/mmmu_val_baseline/seed* --out DIR --tags T.jsonl --per-type 5   # first 5 per tag, same order -> DIR/<type>/<id>/
 (`export` needs `datasets`; tags follow reports/failure_tagging_protocol.md, one JSON object per line)
 """
 import ast, json, math, random, re, statistics as st, sys

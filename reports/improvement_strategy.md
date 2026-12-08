@@ -1,13 +1,15 @@
 # Qwen3-VL-4B × MMMU — 시도, 실패 진단, 원인, 학습 방향, 망각 측정 계획 (종합)
 
 > **(12/08 추가)** 학습 실험을 시작하기 전(9/26)에 세운 전략입니다. 실제로 해 본 학습과 그 결과는 최종 보고서
-> [MMDL_최종발표_final_2.pdf](MMDL_최종발표_final_2.pdf), [README](../README.md), [docs/00_논리전개순서.md](../docs/00_논리전개순서.md)에 있습니다.
+> [MMDL_최종발표_final_2.pdf](MMDL_최종발표_final_2.pdf), [README](../README.md), [논리전개순서.md](논리전개순서.md)에 있습니다.
 > 11/07까지 고친 판은 `solgyu-lee` 브랜치의 같은 파일입니다.
+> 12/08에 저장소를 정리하면서 코드는 `src/`, 실험 폴더는 `experiments/`, 1차 보고서의 5 seed 결과는 `results/mmmu_val_baseline/`으로
+> 옮겼습니다. 본문의 경로는 작성 당시 기준이고, 링크는 새 위치로 고쳤습니다.
 
 - **작성일**: 2026-09-26
 - **이 문서의 역할**: 지금까지의 결과를 한곳에 모은 단일 요약본입니다. 세부 근거는 아래 문서에 있습니다.
-  - [1차 보고서](mmmu_baseline.md) · [실패 사례집](../failure_diagnosis/README.md) · [태깅 절차](failure_tagging_protocol.md)
-  - [문헌 노트](literature_notes.md) · [망각 파일럿](../pilot_forgetting/README.md) · [인코더 탐침](../encoder_probe/results.md)
+  - [1차 보고서](mmmu_baseline.md) · [실패 사례집](../experiments/failure_diagnosis/README.md) · [태깅 절차](failure_tagging_protocol.md)
+  - [문헌 노트](literature_notes.md) · [망각 파일럿](../experiments/pilot_forgetting/README.md) · [인코더 탐침](../experiments/encoder_probe/results.md)
 - **수치 표기**: **[실측]**은 이 레포의 실험, **[문헌]**은 원문으로 확인한 논문입니다.
 
 ---
